@@ -172,6 +172,22 @@ body[data-theme="light"] {
   color: var(--primary-color);
 }
 
+/* Variações de tamanho / largura de botão */
+.btn-block {
+  width: 100%;
+}
+
+.btn-sm {
+  padding: 0.55rem 0.9rem;
+  font-size: 0.85rem;
+  min-height: 36px;
+}
+
+.btn-lg {
+  padding: 1.1rem 1.8rem;
+  font-size: 1rem;
+}
+
 /* Form Controls */
 .form-control, .form-select {
   width: 100%;
@@ -477,11 +493,12 @@ code, pre {
     min-height: 100dvh;
   }
 
-  /* Botão com área de toque mínima de 44px e sem estouro de texto */
+  /* Botão com área de toque mínima de 44px e sem estouro de texto.
+     (largura total agora é opt-in via .btn-block, para não quebrar grupos
+     de botões lado a lado.) */
   .btn {
     min-height: 44px;
     padding: 0.85rem 1.25rem;
-    width: 100%; 
     justify-content: center;
     font-size: 0.9rem;
     white-space: normal; /* Evita estouro de texto */
@@ -598,4 +615,60 @@ code, pre {
   .sidebar-menu .nav-item {
     padding: 8px 12px;
   }
+}
+
+/* ====================================================
+   Utilitários responsivos & salvaguardas globais
+   ==================================================== */
+
+/* Evita que mídia/embeds estourem o container no mobile */
+img, video, svg, canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Container centralizado e responsivo */
+.container {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: var(--container-margin, 24px);
+}
+
+/* Grade fluida (colapsa para 1 coluna no mobile) */
+.grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+
+/* Ritmo vertical de seções */
+.section {
+  padding-block: 2rem;
+}
+
+/* Formulários: espaçamento consistente */
+.form-group {
+  margin-bottom: 1.1rem;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: var(--size-label);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* Tabelas com rolagem horizontal no mobile (sem quebrar o layout) */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Foco visível para navegação por teclado (acessibilidade) */
+:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
 }
