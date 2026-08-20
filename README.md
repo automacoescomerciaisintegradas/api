@@ -8,7 +8,7 @@
 
 API backend do **WhatsMiau2** — plataforma de automação comercial integrada com WhatsApp via [whatsmeow](https://github.com/tulir/whatsmeow). Gerencia instâncias WhatsApp, envio de mensagens (texto, áudio, mídia), grupos, CRM, integrações com OpenAI, MercadoPago, SIP e mais.
 
-- **URL pública:** <https://api.iau2.com.br>
+- **URL pública:** <https://api.automacoescomerciais.com.br>
 - **Porta padrão (local):** `3005` (env `PORT`)
 - **Porta interna (container):** `8085`
 - **Banco de dados:** SQLite em `/app/data/data.db`
@@ -65,7 +65,7 @@ api-iau2/
 | `SITE_DIR` | `./web` | Diretório do frontend novo |
 | `LEGACY_DIR` | `./public` | Diretório do frontend legado |
 | `LEGACY_API_URL` | `https://127.0.0.1` | URL da API legada (proxy) |
-| `LEGACY_API_HOST` | `api.iau2.com.br` | Host header para proxy legado |
+| `LEGACY_API_HOST` | `api.automacoescomerciais.com.br` | Host header para proxy legado |
 | `LEGACY_API_KEY` | — | Chave de autenticação da API legada |
 | `LEGACY_CRM_URL` | `http://127.0.0.1:4002` | URL do CRM legado |
 
@@ -262,7 +262,7 @@ journalctl -u api-iau2 -n 100
 
 ### Rede e Roteamento
 
-- **Traefik rule:** `Host(\`api.iau2.com.br\`)`
+- **Traefik rule:** `Host(\`api.automacoescomerciais.com.br\`)`
 - **Volume:** `whatsmiau2_whatsmiau2-data` → `/app/data`
 
 ### Build e Deploy

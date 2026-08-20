@@ -11,7 +11,7 @@
 | **Serviço Redis** | `whatsmiau2_redis` (imagem `redis:7-alpine`) |
 | **Serviço Web** | `whatsmiau2_web` (imagem `whatsmiau2-web:latest`) |
 | **Porta interna** | `8085` (`GO_PORT`) |
-| **URL pública** | `https://api.iau2.com.br` (via Traefik) |
+| **URL pública** | `https://api.automacoescomerciais.com.br` (via Traefik) |
 | **Volume de dados** | `whatsmiau2_whatsmiau2-data` → `/app/data` |
 
 ## Status dos serviços (2026-07-18)
@@ -142,7 +142,7 @@ Os endpoints `TestGolang`, `TestEvolution`, `TestMercadoPago`, `TestOpenAI` reto
 | Variável | Valor |
 |----------|-------|
 | `GO_PORT` | 8085 |
-| `PUBLIC_URL` | `https://api.iau2.com.br` |
+| `PUBLIC_URL` | `https://api.automacoescomerciais.com.br` |
 | `DB_URL` | `file:/app/data/data.db?_foreign_keys=on` |
 | `DIALECT_DB` | sqlite3 |
 | `DEFAULT_INSTANCE` | minha-instancia |

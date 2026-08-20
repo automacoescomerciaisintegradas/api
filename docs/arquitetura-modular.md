@@ -157,7 +157,7 @@ Tabelas do whatsmeow para persistência de conexão WhatsApp.
 | Componente | Detalhes |
 |---|---|
 | **Orquestração** | Docker Swarm — 3 services (`whatsmiau2_whatsmiau2`, `whatsmiau2_redis`, `whatsmiau2_web`) |
-| **Reverse proxy** | Traefik — `Host(`api.iau2.com.br`)` → porta 8085 |
+| **Reverse proxy** | Traefik — `Host(`api.automacoescomerciais.com.br`)` → porta 8085 |
 | **Cache** | Redis 7 Alpine |
 | **Volume** | `whatsmiau2_whatsmiau2-data` → `/app/data` |
 

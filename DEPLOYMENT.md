@@ -88,7 +88,7 @@ docker service create \
   --name api-iau2 \
   --publish 3005:8085 \
   --env PORT=8085 \
-  --env PUBLIC_URL=https://api.iau2.com.br \
+  --env PUBLIC_URL=https://api.automacoescomerciais.com.br \
   --mount type=bind,source=/data/iau2,target=/app/data \
   automacoescomerciais/api:v2.0.1
 
@@ -108,7 +108,7 @@ upstream api_iau2 {
 
 server {
   listen 80;
-  server_name api.iau2.com.br;
+  server_name api.automacoescomerciais.com.br;
   
   location / {
     proxy_pass http://api_iau2;
@@ -127,27 +127,27 @@ server {
 ### 🔍 Health Checks
 ```bash
 # 1. API Info
-curl -s https://api.iau2.com.br/api/info | jq .
+curl -s https://api.automacoescomerciais.com.br/api/info | jq .
 
 # Expected:
 # {
 #   "name": "API iau2",
-#   "publicUrl": "https://api.iau2.com.br",
+#   "publicUrl": "https://api.automacoescomerciais.com.br",
 #   "startedAt": "2026-08-20T..."
 # }
 
 # 2. Instâncias
-curl -s https://api.iau2.com.br/v1/instance/fetchInstances \
+curl -s https://api.automacoescomerciais.com.br/v1/instance/fetchInstances \
   -H "x-admin-password: iau2-api-admin" | jq '.instances | length'
 
 # 3. Kanban Funnels
-curl -s https://api.iau2.com.br/api/kanban/funnels \
+curl -s https://api.automacoescomerciais.com.br/api/kanban/funnels \
   -H "Authorization: Bearer {token}" | jq '.[] | .name'
 ```
 
 ### 📱 Frontend Tests (Manual)
 ```
-URL: https://api.iau2.com.br
+URL: https://api.automacoescomerciais.com.br
 
 ✓ Home page loads (dark theme)
 ✓ Login page responsive (mobile: 375px)
@@ -162,7 +162,7 @@ URL: https://api.iau2.com.br
 ### 🧪 Feature Tests
 ```bash
 # Webhooks Save
-curl -X PUT https://api.iau2.com.br/api/instance/update/instance1 \
+curl -X PUT https://api.automacoescomerciais.com.br/api/instance/update/instance1 \
   -H "Authorization: Bearer {token}" \
   -H "Content-Type: application/json" \
   -d '{
@@ -171,13 +171,13 @@ curl -X PUT https://api.iau2.com.br/api/instance/update/instance1 \
   }'
 
 # Webhook Test
-curl -X POST https://api.iau2.com.br/api/settings/webhook/test \
+curl -X POST https://api.automacoescomerciais.com.br/api/settings/webhook/test \
   -H "Authorization: Bearer {token}" \
   -H "Content-Type: application/json" \
   -d '{"url": "https://webhook.site/test"}'
 
 # Kanban Funnels List
-curl -s https://api.iau2.com.br/api/kanban/funnels \
+curl -s https://api.automacoescomerciais.com.br/api/kanban/funnels \
   -H "Authorization: Bearer {token}" | jq .
 ```
 

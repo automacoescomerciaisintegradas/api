@@ -78,18 +78,18 @@ docker logs $(docker ps -q -f label=com.docker.swarm.service.name=api-iau2)
 ### Health Checks
 ```bash
 # API Info
-curl -s https://api.iau2.com.br/api/info | jq .
+curl -s https://api.automacoescomerciais.com.br/api/info | jq .
 
 # Kanban API
-curl -s https://api.iau2.com.br/api/kanban/funnels \
+curl -s https://api.automacoescomerciais.com.br/api/kanban/funnels \
   -H "Authorization: Bearer {token}" | jq .
 
 # Webhook Config
-curl -s https://api.iau2.com.br/api/instance/webhook/{instanceName} \
+curl -s https://api.automacoescomerciais.com.br/api/instance/webhook/{instanceName} \
   -H "Authorization: Bearer {token}" | jq .
 
 # Health (optional endpoint)
-curl -s https://api.iau2.com.br/health || echo "Not implemented"
+curl -s https://api.automacoescomerciais.com.br/health || echo "Not implemented"
 ```
 
 ### Frontend Tests (Manual)
