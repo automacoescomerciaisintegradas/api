@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
 <head>
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-W3L2B8B');</script>
+    <!-- End Google Tag Manager -->
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>IAU2 API - Automação WhatsApp Premium</title>
@@ -15,6 +23,105 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link href="/assets/css/design-system.css?v=2.0.0" rel="stylesheet">
     <script src="/assets/js/parallax-hero.js?v=2.0.0" defer></script>
+
+    <!-- Dark Theme Overrides (sobrescreve variáveis Light do design-system.css) -->
+    <style id="dark-overrides">
+        :root {
+            --bg-color: #0c0a09 !important;
+            --card-bg: rgba(20, 20, 20, 0.6) !important;
+            --surface-alt: #1a1a1a !important;
+            --bg-gradient: linear-gradient(180deg, #0c0a09, #111111) !important;
+            --border-color: rgba(255, 255, 255, 0.1) !important;
+            --text-color: #fafaf9 !important;
+            --text-secondary: #a1a1aa !important;
+            --text-disabled: #71717a !important;
+            --shadow: 0 25px 50px rgba(0, 0, 0, 0.4) !important;
+            --shadow-card: 0 25px 50px rgba(0, 0, 0, 0.4) !important;
+        }
+        html, body {
+            background-color: #0c0a09 !important;
+            background-image: none !important;
+            color: #fafaf9 !important;
+        }
+        .glass-panel {
+            background: rgba(20, 20, 20, 0.4) !important;
+            backdrop-filter: blur(16px) !important;
+            -webkit-backdrop-filter: blur(16px) !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3) !important;
+        }
+        .glass-panel:hover {
+            border-color: rgba(255, 255, 255, 0.15) !important;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4) !important;
+        }
+        .card, .panel {
+            background: rgba(20, 20, 20, 0.6) !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3) !important;
+        }
+        .card:hover {
+            border-color: rgba(255, 255, 255, 0.15) !important;
+        }
+        .modal-content {
+            background: rgba(20, 20, 20, 0.95) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            box-shadow: 0 35px 60px rgba(0, 0, 0, 0.6) !important;
+        }
+        .modal-backdrop {
+            background: rgba(0, 0, 0, 0.8) !important;
+        }
+        h1, .h1, h2, .h2 {
+            color: #fafaf9 !important;
+        }
+        .badge-success {
+            color: #34d399 !important;
+        }
+        .badge-warning {
+            color: #fbbf24 !important;
+        }
+        .badge-error {
+            color: #f87171 !important;
+        }
+        .btn-outline, .btn-light {
+            color: #fafaf9 !important;
+            border-color: rgba(255, 255, 255, 0.15) !important;
+        }
+        .btn-outline:hover, .btn-light:hover {
+            color: #25d366 !important;
+        }
+        code, pre {
+            background-color: #1a1a1a !important;
+            color: #fafaf9 !important;
+        }
+        /* ParallaxHero dark overrides */
+        .parallax-hero-container {
+            background: #0c0a09 !important;
+        }
+        .parallax-hero-frame::after {
+            background: linear-gradient(to bottom, rgba(12, 10, 9, 0.3) 0%, rgba(12, 10, 9, 0.85) 100%) !important;
+        }
+        .parallax-hero-content {
+            background: rgba(13, 13, 13, 0.85) !important;
+            border: 1px solid rgba(255, 255, 255, 0.12) !important;
+            backdrop-filter: blur(16px) !important;
+            -webkit-backdrop-filter: blur(16px) !important;
+        }
+        .parallax-hero-title {
+            color: #ffffff !important;
+        }
+        .parallax-hero-subtitle {
+            color: #d1d5db !important;
+        }
+        .parallax-hero-intro {
+            color: #25d366 !important;
+        }
+        .parallax-hero-ambient {
+            mix-blend-mode: screen !important;
+        }
+        .parallax-hero-progress {
+            background: rgba(255, 255, 255, 0.1) !important;
+        }
+    </style>
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>

@@ -493,23 +493,33 @@ code, pre {
     min-height: 100dvh;
   }
 
-  /* Botão com área de toque mínima de 44px e sem estouro de texto.
-     (largura total agora é opt-in via .btn-block, para não quebrar grupos
-     de botões lado a lado.) */
+  /* Botão com área de toque mínima de 44px. Largura 100% é opt-in via .btn-block */
   .btn {
     min-height: 44px;
     padding: 0.85rem 1.25rem;
-    justify-content: center;
     font-size: 0.9rem;
-    white-space: normal; /* Evita estouro de texto */
+    white-space: nowrap;
     text-align: center;
+  }
+
+  .btn-block {
+    width: 100% !important;
+    display: block;
   }
 
   .card, .panel {
     border-radius: var(--radius);
     padding: var(--card-padding);
+    margin-bottom: 1rem;
   }
 
+  /* Mobile navbar adjustments */
+  .navbar-custom {
+    height: auto;
+    padding: 0.75rem 1rem;
+  }
+
+  /* Manager sidebar → bottom nav on mobile */
   .manager-sidebar {
     width: 100% !important;
     min-width: 100% !important;
@@ -521,11 +531,13 @@ code, pre {
     border-right: none;
     border-top: 1px solid var(--border-color);
     box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.05);
+    z-index: 999;
   }
 
   .manager-shell {
-    flex-direction: column-reverse; /* Barra de navegação inferior no mobile */
+    flex-direction: column-reverse;
     min-height: 100dvh;
+    padding-bottom: 80px;
   }
 
   .sidebar-brand {
@@ -536,7 +548,7 @@ code, pre {
     flex-direction: row !important;
     overflow-x: auto;
     padding: 8px 12px;
-    gap: 12px;
+    gap: 8px;
     white-space: nowrap;
   }
 

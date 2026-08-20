@@ -5,34 +5,262 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Webhooks - API iau2</title>
     <link href="/assets/css/design-system.css?v=2.0.0" rel="stylesheet">
+    <style>
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            font-family: var(--font-sans);
+        }
+        .webhook-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-card);
+            padding: var(--card-padding);
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .btn-group-vertical {
+            gap: 0.75rem;
+            display: flex;
+            flex-direction: column;
+        }
+        @media (max-width: 767px) {
+            .webhook-card {
+                padding: 1rem;
+            }
+        }
+    </style>
 </head>
-<body class="p-4">
+<body class="p-3 p-md-4">
     <div class="container-fluid">
         <div class="row mb-4">
             <div class="col-12">
-                <h3 class="fw-bold mb-1">Webhooks</h3>
-                <p class="text-muted">Configure o recebimento de eventos e notificações em tempo real.</p>
+                <h2 class="fw-bold mb-2">Webhooks</h2>
+                <p class="text-muted">Configure o recebimento de eventos e notificações em tempo real da sua instância.</p>
             </div>
         </div>
 
-        <div class="card p-4">
-            <div class="card-header border-0 bg-transparent p-0 mb-3">
-                <h5 class="fw-bold mb-0">Configurações Gerais de Webhook</h5>
+        <!-- Instance Selector -->
+        <div class="row mb-4">
+            <div class="col-12 col-md-6">
+                <div class="form-group">
+                    <label class="form-label">Selecione a Instância</label>
+                    <select id="instance-selector" class="form-control">
+                        <option value="">Carregando instâncias...</option>
+                    </select>
+                </div>
             </div>
-            <div class="card-body p-0">
-                <div class="mb-3">
-                    <label class="form-label small fw-bold">URL do Webhook</label>
-                    <input type="text" class="form-control" placeholder="https://seu-sistema.com/webhook" id="webhook-url">
+        </div>
+
+        <!-- Webhook Configuration Card -->
+        <div class="row mb-4">
+            <div class="col-12 col-lg-8">
+                <div class="webhook-card">
+                    <h4 class="fw-bold mb-4">Configurações de Webhook</h4>
+
+                    <div class="form-group">
+                        <label class="form-label">URL do Webhook</label>
+                        <input type="url" id="webhook-url" class="form-control"
+                            placeholder="https://seu-sistema.com/webhook" required>
+                        <small class="text-muted d-block mt-1">Endpoint que receberá os eventos da sua instância.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Token de Segurança (Secret)</label>
+                        <input type="password" id="webhook-token" class="form-control"
+                            placeholder="Seu token secreto para validação" required>
+                        <small class="text-muted d-block mt-1">Usado no header Authorization para validar requisições.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Destino SIP (Opcional)</label>
+                        <input type="text" id="sip-destination" class="form-control"
+                            placeholder="Número SIP ou ramal">
+                        <small class="text-muted d-block mt-1">Apenas se usar integração SIP.</small>
+                    </div>
+
+                    <div class="btn-group-vertical">
+                        <button class="btn btn-primary fw-bold" id="btn-save" onclick="saveWebhook()">
+                            <i class="fas fa-save me-2"></i> Salvar Webhook
+                        </button>
+                        <button class="btn btn-outline-secondary fw-bold" id="btn-test" onclick="testWebhook()">
+                            <i class="fas fa-flask me-2"></i> Testar Webhook
+                        </button>
+                    </div>
+
+                    <!-- Feedback -->
+                    <div id="feedback" style="display: none; margin-top: 1.5rem;"></div>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label small fw-bold">Token de Segurança (Secret)</label>
-                    <input type="password" class="form-control" placeholder="Token secreto para validação" id="webhook-secret">
+            </div>
+
+            <!-- Info Sidebar -->
+            <div class="col-12 col-lg-4 mt-4 mt-lg-0">
+                <div class="webhook-card">
+                    <h5 class="fw-bold mb-3">Eventos Disponíveis</h5>
+                    <ul class="small" style="line-height: 2;">
+                        <li><code class="badge badge-success">connection.open</code> – Instância conectada</li>
+                        <li><code class="badge badge-success">connection.close</code> – Instância desconectada</li>
+                        <li><code class="badge badge-info">message.create</code> – Nova mensagem recebida</li>
+                        <li><code class="badge badge-info">message.update</code> – Mensagem atualizada</li>
+                        <li><code class="badge badge-warning">qrcode</code> – QR Code para pareamento</li>
+                    </ul>
                 </div>
-                <button class="btn btn-primary btn-sm">
-                    <i class="fas fa-save me-1"></i> Salvar Webhook
-                </button>
             </div>
         </div>
     </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentInstance = '';
+
+        function getHeaders() {
+            return {
+                'Authorization': `Bearer ${localStorage.getItem('authToken') || ''}`,
+                'x-admin-password': 'iau2-api-admin',
+                'Content-Type': 'application/json'
+            };
+        }
+
+        function showFeedback(type, message) {
+            const fb = document.getElementById('feedback');
+            fb.className = `alert alert-${type} py-3 px-4`;
+            fb.innerHTML = `<i class="fas fa-${type === 'danger' ? 'exclamation-circle' : type === 'success' ? 'check-circle' : 'info-circle'} me-2"></i>${message}`;
+            fb.style.display = 'block';
+            setTimeout(() => { fb.style.display = 'none'; }, 5000);
+        }
+
+        async function loadInstances() {
+            try {
+                const res = await fetch('/v1/instance/fetchInstances', { headers: getHeaders() });
+                const data = await res.json();
+                const instances = data.instances || data || [];
+
+                const selector = document.getElementById('instance-selector');
+                selector.innerHTML = '';
+
+                if (instances.length === 0) {
+                    selector.innerHTML = '<option value="">Nenhuma instância encontrada</option>';
+                    return;
+                }
+
+                instances.forEach(inst => {
+                    const name = inst.instance?.instanceName || inst.name || 'Sem nome';
+                    const opt = document.createElement('option');
+                    opt.value = name;
+                    opt.textContent = name.toUpperCase();
+                    selector.appendChild(opt);
+                });
+
+                selector.onchange = async (e) => {
+                    currentInstance = e.target.value;
+                    if (currentInstance) await loadWebhookConfig();
+                };
+
+                if (instances.length > 0) {
+                    currentInstance = instances[0].instance?.instanceName || instances[0].name;
+                    selector.value = currentInstance;
+                    await loadWebhookConfig();
+                }
+            } catch (err) {
+                showFeedback('danger', 'Erro ao carregar instâncias');
+                console.error(err);
+            }
+        }
+
+        async function loadWebhookConfig() {
+            if (!currentInstance) return;
+            try {
+                const res = await fetch(`/api/instance/webhook/${currentInstance}`, { headers: getHeaders() });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+                const data = await res.json();
+                document.getElementById('webhook-url').value = data.webhookUrl || '';
+                document.getElementById('webhook-token').value = data.webhookToken || '';
+                document.getElementById('sip-destination').value = data.sipDestination || '';
+            } catch (err) {
+                console.error('Erro ao carregar webhook:', err);
+            }
+        }
+
+        async function saveWebhook() {
+            if (!currentInstance) {
+                showFeedback('danger', 'Selecione uma instância');
+                return;
+            }
+
+            const btn = document.getElementById('btn-save');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Salvando...';
+
+            try {
+                const res = await fetch(`/api/instance/update/${currentInstance}`, {
+                    method: 'PUT',
+                    headers: getHeaders(),
+                    body: JSON.stringify({
+                        webhookUrl: document.getElementById('webhook-url').value,
+                        webhookToken: document.getElementById('webhook-token').value,
+                        sipDestination: document.getElementById('sip-destination').value
+                    })
+                });
+
+                if (res.ok) {
+                    showFeedback('success', '✅ Webhook salvo com sucesso!');
+                } else {
+                    const err = await res.json();
+                    showFeedback('danger', `Erro: ${err.error || 'Falha desconhecida'}`);
+                }
+            } catch (err) {
+                showFeedback('danger', 'Erro de conexão');
+                console.error(err);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-save me-2"></i> Salvar Webhook';
+            }
+        }
+
+        async function testWebhook() {
+            const url = document.getElementById('webhook-url').value;
+            if (!url) {
+                showFeedback('danger', 'Preencha a URL do webhook primeiro');
+                return;
+            }
+
+            const btn = document.getElementById('btn-test');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Testando...';
+
+            try {
+                const res = await fetch('/api/settings/webhook/test', {
+                    method: 'POST',
+                    headers: getHeaders(),
+                    body: JSON.stringify({ url })
+                });
+
+                if (res.ok) {
+                    showFeedback('success', '✅ Teste enviado! Verifique se recebeu a requisição.');
+                } else {
+                    showFeedback('danger', 'Falha ao enviar teste');
+                }
+            } catch (err) {
+                showFeedback('danger', 'Erro ao testar webhook');
+                console.error(err);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-flask me-2"></i> Testar Webhook';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadInstances);
+    </script>
 </body>
 </html>

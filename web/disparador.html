@@ -13,9 +13,288 @@
     <link href="/assets/css/style.css" rel="stylesheet">
 
     <link href="/assets/css/design-system.css?v=2.0.0" rel="stylesheet">
+
+    <!-- Dark Theme Overrides + Disparador Component Styles -->
+    <style>
+        /* Dark Theme Variable Overrides */
+        :root {
+            --bg-color: #0c0a09 !important;
+            --card-bg: #161616 !important;
+            --surface-alt: #1a1a1a !important;
+            --bg-gradient: linear-gradient(180deg, #0c0a09, #111111) !important;
+            --border-color: rgba(255, 255, 255, 0.08) !important;
+            --text-color: #fafaf9 !important;
+            --text-secondary: #a1a1aa !important;
+            --text-disabled: #71717a !important;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+        }
+        html, body {
+            background-color: #0c0a09 !important;
+            background-image: none !important;
+            color: #fafaf9 !important;
+        }
+        .card, .panel {
+            background: #161616 !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            color: #fafaf9 !important;
+        }
+        .card-header, .modal-header {
+            background: #1a1a1a !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+            color: #fafaf9 !important;
+        }
+        .card-footer, .modal-footer {
+            background: #1a1a1a !important;
+            border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+        }
+        h1, h2, h3, h4, h5, h6, strong, .fw-bold {
+            color: #fafaf9 !important;
+        }
+        .text-muted { color: #a1a1aa !important; }
+        .text-dark { color: #fafaf9 !important; }
+        .form-control, .form-select, input, select, textarea {
+            background-color: #1a1a1a !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: #fafaf9 !important;
+        }
+        .form-control:focus, .form-select:focus, input:focus, select:focus, textarea:focus {
+            border-color: #25d366 !important;
+            box-shadow: 0 0 0 4px rgba(37, 211, 102, 0.15) !important;
+            background-color: #222 !important;
+        }
+        .form-control::placeholder, input::placeholder, textarea::placeholder {
+            color: #71717a !important;
+        }
+        .form-label { color: #a1a1aa !important; }
+        .table { color: #fafaf9 !important; }
+        .table th, .table td { border-color: rgba(255, 255, 255, 0.06) !important; }
+        .table thead { background: #1a1a1a !important; }
+        .table-striped tbody tr:nth-of-type(odd) { background-color: rgba(255, 255, 255, 0.03) !important; }
+        .btn-outline-secondary {
+            color: #fafaf9 !important;
+            border-color: rgba(255, 255, 255, 0.15) !important;
+        }
+        .btn-outline-secondary:hover {
+            background: rgba(37, 211, 102, 0.12) !important;
+            border-color: #25d366 !important;
+            color: #25d366 !important;
+        }
+        .dropdown-menu {
+            background: #1a1a1a !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        }
+        .dropdown-item {
+            color: #e4e4e7 !important;
+        }
+        .dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.06) !important;
+            color: #fafaf9 !important;
+        }
+        .dropdown-divider { border-color: rgba(255, 255, 255, 0.08) !important; }
+        .border { border-color: rgba(255, 255, 255, 0.08) !important; }
+        .border-top { border-color: rgba(255, 255, 255, 0.08) !important; }
+        .bg-light { background-color: #1a1a1a !important; }
+        .modal-content {
+            background: #161616 !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: #fafaf9 !important;
+        }
+        .alert-warning {
+            background: rgba(251, 191, 36, 0.1) !important;
+            border-color: rgba(251, 191, 36, 0.2) !important;
+            color: #fbbf24 !important;
+        }
+
+        /* ===== Tab Buttons ===== */
+        .tab-button {
+            padding: 10px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+            color: #a1a1aa;
+            flex: 1;
+            text-align: center;
+        }
+        .tab-button:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: #25d366;
+            color: #fafaf9;
+        }
+        .tab-button.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
+        }
+
+        /* ===== Log Console ===== */
+        .log-console {
+            background: #0a0a0a;
+            color: #94a3b8;
+            font-family: 'Consolas', 'Monaco', monospace;
+            padding: 20px;
+            border-radius: 16px;
+            height: 500px;
+            overflow-y: auto;
+            font-size: 13px;
+            line-height: 1.6;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .log-success { color: #10b981; }
+        .log-error { color: #f43f5e; }
+        .log-warning { color: #fbbf24; }
+        .log-info { color: #38bdf8; }
+
+        /* ===== Audio Record Button ===== */
+        #btn-record {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            border: none;
+            background: var(--primary-color);
+            color: white;
+            font-size: 24px;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+        }
+        #btn-record.recording {
+            background: #ef4444;
+            animation: pulse-red 1s infinite;
+        }
+        @keyframes pulse-red {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        /* ===== Video Recorder ===== */
+        .video-capture-container {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            aspect-ratio: 4/3;
+            background: #000;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+        #video-preview-live { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+        .video-controls {
+            position: absolute;
+            bottom: 24px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+        #btn-record-video {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: white;
+            border: 6px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        #btn-record-video .inner-circle {
+            width: 25px;
+            height: 25px;
+            background: #ef4444;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+        #btn-record-video.recording .inner-circle {
+            border-radius: 4px;
+            transform: scale(0.8);
+        }
+        dialog#video-recorder-modal {
+            border: none;
+            border-radius: 24px;
+            padding: 0;
+            background: #161616;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+            max-width: 550px;
+            width: 95%;
+            overflow: hidden;
+            margin: auto;
+            color: #fafaf9;
+        }
+        dialog#video-recorder-modal::backdrop {
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+        }
+
+        /* ===== Progress Bar ===== */
+        .progress-bar-custom {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color) 0%, #34d399 100%);
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ===== Dispatch Page Layout ===== */
+        .dispatch-page .card { border-radius: 20px; }
+        .dispatch-page .dispatch-card { padding: 1.6rem !important; }
+        .dispatch-page .section-title { margin-bottom: 1.25rem !important; }
+        .dispatch-page .content-tabs { gap: 0.85rem !important; margin-bottom: 1.35rem !important; }
+        .dispatch-page .tab-button {
+            min-height: 76px;
+            border-radius: 14px;
+            font-size: 1.05rem;
+            line-height: 1.2;
+            padding: 0.85rem 1rem;
+        }
+        .dispatch-page #content-sections .form-label { margin-bottom: 0.55rem; }
+        .dispatch-page #message-content,
+        .dispatch-page #target-list,
+        .dispatch-page #ig-input-list {
+            border-radius: 14px;
+            min-height: 240px;
+            padding: 0.95rem 1rem;
+            line-height: 1.45;
+        }
+        .dispatch-page .delay-row { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; }
+        .dispatch-page .delay-input { width: 130px !important; min-width: 130px; }
+        .dispatch-page .status-actions { margin-bottom: 1.1rem !important; }
+        .dispatch-page .log-console { border-radius: 14px; padding: 1rem; min-height: 360px; height: auto; }
+
+        @media (max-width: 991px) {
+            .dispatch-page .responsive-container { padding: 1rem 0.85rem 1.35rem; }
+            .dispatch-page .dispatch-card { padding: 1rem !important; }
+            .dispatch-page .tab-button { min-height: 64px; font-size: 0.98rem; }
+            .dispatch-page #message-content,
+            .dispatch-page #target-list,
+            .dispatch-page #ig-input-list { min-height: 200px; }
+        }
+
+        /* ===== Scrollbar ===== */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0c0a09; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+    </style>
 </head>
 
-<body>
+<body class="dispatch-page">
     <div class="responsive-container">
             <div class="row g-4">
                 <!-- Config Section -->

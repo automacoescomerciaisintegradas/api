@@ -17,6 +17,25 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="/assets/css/design-system.css?v=2.0.0" rel="stylesheet">
     
+    <!-- Dark Theme Overrides -->
+    <style id="dark-overrides">
+        :root {
+            --bg-color: #0c0a09 !important;
+            --card-bg: #161616 !important;
+            --surface-alt: #1a1a1a !important;
+            --bg-gradient: linear-gradient(180deg, #0c0a09, #111111) !important;
+            --border-color: rgba(255, 255, 255, 0.08) !important;
+            --text-color: #fafaf9 !important;
+            --text-secondary: #a1a1aa !important;
+            --text-disabled: #71717a !important;
+            --primary-glow: rgba(37, 211, 102, 0.2) !important;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+            --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+            --error-bg: rgba(239, 68, 68, 0.15) !important;
+            --error-text: #f87171 !important;
+        }
+    </style>
+
     <script src="/assets/js/auth.js"></script>
     
     <style>
@@ -36,15 +55,15 @@
             width: 100vw;
         }
 
-        /* Sidebar - Light Premium style */
+        /* Sidebar - Dark Premium style */
         .manager-sidebar {
             width: 260px;
             min-width: 260px;
-            background: linear-gradient(180deg, var(--card-bg) 0%, #fbfdfc 100%);
-            border-right: 1px solid var(--border-color);
+            background: linear-gradient(180deg, #141414 0%, #0f0f0f 100%);
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
             display: flex;
             flex-direction: column;
-            box-shadow: var(--shadow);
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.3);
             z-index: 10;
         }
 
@@ -118,8 +137,8 @@
         }
 
         .sidebar-menu .nav-item:hover {
-            color: var(--primary-strong) !important;
-            background: rgba(37, 211, 102, 0.06);
+            color: #25d366 !important;
+            background: rgba(37, 211, 102, 0.1);
         }
 
         .sidebar-menu .nav-item.active {
@@ -145,8 +164,8 @@
         /* Sidebar Footer / User Section */
         .sidebar-footer {
             padding: 18px 24px;
-            border-top: 1px solid var(--border-color);
-            background: var(--surface-alt);
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            background: #111111;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -210,7 +229,7 @@
         .loading-overlay {
             position: absolute;
             inset: 0;
-            background: rgba(248, 250, 252, 0.8);
+            background: rgba(12, 10, 9, 0.85);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
             display: flex;
@@ -260,7 +279,7 @@
                 <a href="/dashboard" class="nav-item active" onclick="loadPage(event, '/dashboard')">
                     <i class="fas fa-chart-line"></i> Dashboard
                 </a>
-                <a href="/containers" class="nav-item" onclick="loadPage(event, '/containers')">
+                <a href="/instancias" class="nav-item" onclick="loadPage(event, '/instancias')">
                     <i class="fas fa-box"></i> Instâncias
                 </a>
                 <a href="/disparador" class="nav-item" onclick="loadPage(event, '/disparador')">
@@ -275,7 +294,7 @@
                 <a href="/crm" class="nav-item" onclick="loadPage(event, '/crm')">
                     <i class="fas fa-handshake"></i> CRM
                 </a>
-                <a href="/sistema" class="nav-item" onclick="loadPage(event, '/sistema')">
+                <a href="/settings" class="nav-item" onclick="loadPage(event, '/settings')">
                     <i class="fas fa-cog"></i> Sistema
                 </a>
             </nav>
@@ -328,83 +347,129 @@
                         max-width: 100% !important;
                     }
                     
-                    /* Force Light backgrounds on child documents for unified feel */
+                    /* Force Dark backgrounds on child documents for unified feel */
                     body, html {
-                        background-color: var(--bg-color) !important;
-                        background-image: var(--bg-gradient) !important;
-                        background-attachment: fixed !important;
-                        color: var(--text-color) !important;
+                        background-color: #0c0a09 !important;
+                        background-image: none !important;
+                        color: #fafaf9 !important;
+                    }
+
+                    /* Dark theme CSS variables for iframe pages */
+                    :root {
+                        --bg-color: #0c0a09 !important;
+                        --card-bg: #161616 !important;
+                        --surface-alt: #1a1a1a !important;
+                        --border-color: rgba(255, 255, 255, 0.08) !important;
+                        --text-color: #fafaf9 !important;
+                        --text-secondary: #a1a1aa !important;
+                        --text-disabled: #71717a !important;
+                        --shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
                     }
                     
                     /* Theme adjustment for cards, boxes, and headings */
                     .card, .modal-content {
-                        background: var(--card-bg) !important;
-                        border: 1px solid var(--border-color) !important;
-                        color: var(--text-color) !important;
-                        box-shadow: var(--shadow) !important;
+                        background: #161616 !important;
+                        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+                        color: #fafaf9 !important;
+                        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
                     }
                     
                     .card-header, .modal-header {
-                        background: var(--surface-alt) !important;
-                        border-bottom: 1px solid var(--border-color) !important;
-                        color: var(--text-color) !important;
+                        background: #1a1a1a !important;
+                        border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+                        color: #fafaf9 !important;
                     }
                     
                     .card-footer, .modal-footer {
-                        background: var(--surface-alt) !important;
-                        border-top: 1px solid var(--border-color) !important;
+                        background: #1a1a1a !important;
+                        border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
                     }
 
                     .text-dark {
-                        color: var(--text-color) !important;
+                        color: #fafaf9 !important;
                     }
                     
                     .text-muted {
-                        color: var(--text-secondary) !important;
+                        color: #a1a1aa !important;
                     }
                     
                     h1, h2, h3, h4, h5, h6, strong {
-                        color: var(--text-color) !important;
+                        color: #fafaf9 !important;
+                    }
+
+                    p, span, label, li, td, th, div {
+                        color: #e4e4e7;
                     }
 
                     /* Theme form controls */
                     .form-control, .form-select, input, select, textarea {
-                        background-color: var(--surface-alt) !important;
-                        border: 1px solid var(--border-color) !important;
-                        color: var(--text-color) !important;
+                        background-color: #1a1a1a !important;
+                        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+                        color: #fafaf9 !important;
                     }
                     
                     .form-control:focus, .form-select:focus, input:focus, select:focus, textarea:focus {
-                        border-color: var(--primary-color) !important;
-                        box-shadow: 0 0 0 4px rgba(37, 211, 102, 0.12) !important;
-                        background-color: var(--card-bg) !important;
-                        color: var(--text-color) !important;
+                        border-color: #25d366 !important;
+                        box-shadow: 0 0 0 4px rgba(37, 211, 102, 0.15) !important;
+                        background-color: #222222 !important;
+                        color: #fafaf9 !important;
+                    }
+
+                    .form-control::placeholder, input::placeholder, textarea::placeholder {
+                        color: #71717a !important;
                     }
 
                     .btn-outline-secondary {
-                        color: var(--text-color) !important;
-                        border-color: var(--border-color) !important;
+                        color: #fafaf9 !important;
+                        border-color: rgba(255, 255, 255, 0.15) !important;
                     }
                     
                     .btn-outline-secondary:hover {
-                        background: rgba(37, 211, 102, 0.08) !important;
-                        border-color: var(--primary-color) !important;
-                        color: var(--primary-color) !important;
+                        background: rgba(37, 211, 102, 0.12) !important;
+                        border-color: #25d366 !important;
+                        color: #25d366 !important;
                     }
 
                     /* Customize tables */
                     .table {
-                        color: var(--text-color) !important;
+                        color: #fafaf9 !important;
                     }
 
                     .table th, .table td {
-                        border-color: var(--border-color) !important;
+                        border-color: rgba(255, 255, 255, 0.06) !important;
                         background-color: transparent !important;
                     }
 
-                    .table-striped tbody tr:nth-of-type(odd) {
-                        background-color: var(--surface-alt) !important;
+                    .table thead {
+                        background: #1a1a1a !important;
                     }
+
+                    .table-striped tbody tr:nth-of-type(odd) {
+                        background-color: rgba(255, 255, 255, 0.03) !important;
+                    }
+
+                    .table-hover tbody tr:hover {
+                        background-color: rgba(37, 211, 102, 0.06) !important;
+                    }
+
+                    /* Glass panel dark */
+                    .glass-panel {
+                        background: rgba(20, 20, 20, 0.6) !important;
+                        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+                    }
+
+                    /* Alert / Badge dark adjustments */
+                    .alert-info, .alert-warning, .alert-success {
+                        background: rgba(255, 255, 255, 0.05) !important;
+                        border-color: rgba(255, 255, 255, 0.1) !important;
+                        color: #e4e4e7 !important;
+                    }
+
+                    /* Scrollbar dark */
+                    ::-webkit-scrollbar { width: 6px; }
+                    ::-webkit-scrollbar-track { background: #0c0a09; }
+                    ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+                    ::-webkit-scrollbar-thumb:hover { background: #555; }
                 `;
                 doc.head.appendChild(style);
                 doc.body.classList.add('in-iframe');
@@ -428,12 +493,12 @@
                     // Mapeamento de rotas equivalentes
                     if (cleanPath === 'index' || cleanPath === '') {
                         cleanPath = 'dashboard';
-                    } else if (cleanPath === 'instancias' || cleanPath === 'containers') {
-                        cleanPath = 'containers';
+                    } else if (cleanPath === 'containers') {
+                        cleanPath = 'instancias';
                     } else if (cleanPath === 'connections' || cleanPath === 'image') {
                         cleanPath = 'connections';
-                    } else if (cleanPath === 'settings' || cleanPath === 'sistema') {
-                        cleanPath = 'sistema';
+                    } else if (cleanPath === 'sistema') {
+                        cleanPath = 'settings';
                     }
 
                     document.querySelectorAll('.nav-item').forEach(item => {

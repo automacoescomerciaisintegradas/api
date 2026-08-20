@@ -13,16 +13,17 @@
     <style>
         .kanban-board {
             display: flex;
-            gap: 1.25rem;
+            gap: 1rem;
             overflow-x: auto;
-            padding: 0.5rem;
+            padding: 0.75rem;
             min-height: calc(100vh - 180px);
             align-items: flex-start;
+            -webkit-overflow-scrolling: touch;
         }
 
         .kanban-col {
-            min-width: 320px;
-            width: 320px;
+            min-width: 280px;
+            width: 280px;
             background: rgba(248, 250, 252, 0.5);
             backdrop-filter: blur(4px);
             border-radius: 16px;
@@ -37,11 +38,12 @@
         }
 
         .kanban-header {
-            padding: 1.25rem;
+            padding: 0.95rem;
             border-bottom: 2px solid transparent;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 0.5rem;
         }
 
         .kanban-header h6 {
@@ -49,22 +51,23 @@
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
         }
 
         .kanban-list {
             flex: 1;
-            padding: 1rem;
+            padding: 0.75rem;
             overflow-y: auto;
             min-height: 151px;
+            -webkit-overflow-scrolling: touch;
         }
 
         .kanban-card {
             background: white;
             border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 1rem;
-            margin-bottom: 1rem;
+            border-radius: 10px;
+            padding: 0.85rem;
+            margin-bottom: 0.75rem;
             cursor: grab;
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
@@ -203,8 +206,9 @@
             return headers;
         }
 
-        // Mantém o tema claro do design system do projeto
-        document.body.setAttribute('data-theme', 'light');
+        // Carrega tema do localStorage (deixa em branco se não tiver, para usar default)
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) document.body.setAttribute('data-theme', savedTheme);
 
         // Initialize Sortable on each list
         const statuses = ['novo', 'contato', 'negociacao', 'fechado', 'perdido'];

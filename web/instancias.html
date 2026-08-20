@@ -14,6 +14,81 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="/assets/css/design-system.css?v=2.0.0" rel="stylesheet">
 
+    <!-- Dark Theme Overrides -->
+    <style id="dark-overrides">
+        :root {
+            --bg-color: #0c0a09 !important;
+            --card-bg: #161616 !important;
+            --surface-alt: #1a1a1a !important;
+            --bg-gradient: linear-gradient(180deg, #0c0a09, #111111) !important;
+            --border-color: rgba(255, 255, 255, 0.08) !important;
+            --text-color: #fafaf9 !important;
+            --text-secondary: #a1a1aa !important;
+            --text-disabled: #71717a !important;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+            --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+        }
+        body {
+            background-color: #0c0a09 !important;
+            background-image: none !important;
+            color: #fafaf9 !important;
+        }
+        .navbar-custom {
+            background: rgba(12, 10, 9, 0.85) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+        }
+        .btn-outline {
+            color: #fafaf9 !important;
+            border-color: rgba(255, 255, 255, 0.15) !important;
+        }
+        .btn-outline:hover {
+            color: #25d366 !important;
+            border-color: #25d366 !important;
+            background: rgba(37, 211, 102, 0.1) !important;
+        }
+        .text-dark {
+            color: #fafaf9 !important;
+        }
+        .modal-content {
+            background: #161616 !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: #fafaf9 !important;
+        }
+        .modal-header, .modal-footer {
+            border-color: rgba(255, 255, 255, 0.08) !important;
+        }
+        .channel-option {
+            background: #1e1e1e !important;
+            border-color: rgba(255, 255, 255, 0.08) !important;
+        }
+        .channel-option:hover {
+            background: rgba(37, 211, 102, 0.1) !important;
+            border-color: #25d366 !important;
+        }
+        .form-control, .form-select, input {
+            background-color: #1a1a1a !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: #fafaf9 !important;
+        }
+        .form-control:focus, .form-select:focus, input:focus {
+            border-color: #25d366 !important;
+            box-shadow: 0 0 0 4px rgba(37, 211, 102, 0.15) !important;
+            background-color: #222 !important;
+        }
+        .alert-custom {
+            border-color: rgba(255, 255, 255, 0.1) !important;
+            background: rgba(255, 255, 255, 0.05) !important;
+            color: #fafaf9 !important;
+        }
+        .table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.03) !important;
+        }
+        /* Custom Close Button for bootstrap modal */
+        .btn-close {
+            filter: invert(1) grayscale(1) brightness(2) !important;
+        }
+    </style>
+
     <style>
         /* ============ Premium Connections Page ============ */
         body {
