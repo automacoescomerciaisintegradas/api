@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automações Integradas - Configurações</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="/assets/css/style.css" rel="stylesheet">
+    <style>
+        .api-card {
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .api-card:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+        }
+
+        .api-card.connected {
+            border-color: #10b981;
+        }
+
+        .api-card.error {
+            border-color: #ef4444;
+        }
+
+        .api-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .status-badge {
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .nav-pills .nav-link {
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 500;
+            color: #6b7280;
+        }
+
+        .nav-pills .nav-link.active {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .nav-pills .nav-link:hover:not(.active) {
+            background: #f3f4f6;
+        }
+
+        .config-section {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="d-flex" id="wrapper">
+
+        <!-- Sidebar -->
+        <div id="sidebar-wrapper">
+            <div class="sidebar-heading text-center py-4">
+                <img src="/assets/logo.jpg" alt="Logo" class="rounded-circle mb-2"
+                    style="width: 48px; height: 48px; border: 2px solid #10b981;">
+                <div class="small fw-bold letter-spacing-1">WHATSMIAU2</div>
+            </div>
+            <div class="list-group list-group-flush mt-3">
+                <a href="/dashboard" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                </a>
+                <a href="/connections" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-wifi me-2"></i> Conexões
+                </a>
+                <a href="/disparador" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-paper-plane me-2"></i> Disparador
+                </a>
+                <a href="/exportar-contatos" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-file-export me-2"></i> Exportar Contatos
+                </a>
+                <a href="/resumo-grupos" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-chart-bar me-2"></i> Resumo de Grupos
+                </a>
+                <a href="/contacts" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-address-book me-2"></i> Contatos
+                </a>
+                <a href="/tickets" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-ticket-alt me-2"></i> Tickets
+                </a>
+                <a href="/kanban" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-columns me-2"></i> Kanban
+                </a>
+                <a href="/internal-chat" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-comments me-2"></i> Chat Interno
+                </a>
+                <div class="border-top my-3"></div>
+                <a href="/settings" class="list-group-item list-group-item-action bg-transparent active">
+                    <i class="fas fa-cog me-2"></i> Configurações
+                </a>
+                <a href="#"
+                    onclick="localStorage.removeItem('token'); localStorage.removeItem('user'); window.location.href='/login.html'; return false;"
+                    class="list-group-item list-group-item-action bg-transparent text-danger mt-auto">
+                    <i class="fas fa-sign-out-alt me-2"></i> Sair
+                </a>
+            </div>
+        </div>
+
+        <!-- Page Content -->
+        <div id="page-content-wrapper">
+
+            <nav class="navbar navbar-expand-lg navbar-custom px-4">
+                <div class="d-flex align-items-center w-100 justify-content-between">
+                    <button class="btn btn-outline-secondary" id="menu-toggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="dropdown">
+                        <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle text-dark"
+                            id="dropdownUser1" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="/assets/img/avatar-support.png" alt="user" width="32" height="32"
+                                class="rounded-circle me-2 bg-light">
+                            <strong>Admin</strong>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="dropdownUser1">
+                            <li><a class="dropdown-item" href="#">Perfil</a></li>
+                            <li><a class="dropdown-item" href="#">Assinatura</a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item text-danger" href="#"
+                                    onclick="localStorage.removeItem('token'); localStorage.removeItem('user'); window.location.href='/login.html'; return false;">Sair</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="container-fluid p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="fw-bold mb-1">⚙️ Configurações do Sistema</h2>
+                        <p class="text-muted mb-0">Gerencie suas APIs, integrações e configurações gerais</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <ul class="nav nav-pills mb-4" id="settingsTabs">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-bs-toggle="pill" href="#apis">
+                            <i class="fas fa-plug me-2"></i> APIs & Integrações
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="pill" href="#agente">
+                            <i class="fas fa-robot me-2"></i> Agente de IA
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="pill" href="#agente-call">
+                            <i class="fas fa-phone me-2"></i> Agente Call
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="pill" href="#empresa">
+                            <i class="fas fa-building me-2"></i> Empresa
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="pill" href="#suporte">
+                            <i class="fas fa-headset me-2"></i> Suporte
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Tab Content -->
+                <div class="tab-content">
+
+                    <!-- APIs & Integrações -->
+                    <div class="tab-pane fade show active" id="apis">
+                        <div class="row g-4">
+
+                            <!-- API Golang (Própria) -->
+                            <div class="col-md-6">
+                                <div class="api-card p-4" id="golangApiCard">
+                                    <div class="d-flex justify-content-between align-items-start mb-3">
+                                        <div class="d-flex align-items-center">
+                                            <div class="api-icon bg-primary text-white me-3">
+                                                <i class="fas fa-code"></i>
+                                            </div>
+                                            <div>
+                                                <h5 class="fw-bold mb-0">API Golang</h5>
+                                                <small class="text-muted">API Backend Principal</small>
+                                            </div>
+                                        </div>
+                                        <span class="status-badge bg-secondary text-white" id="golangStatus">Não
+                                            Configurada</span>
+                                    </div>
+                                    <p class="text-muted small mb-3">
+                                        Sua API principal em Golang. Conecte para usar funcionalidades personalizadas.
+                                    </p>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">URL da API</label>
+                                        <input type="text" class="form-control" id="golangApiUrl"
+                                            placeholder="https://sua-api.com/api">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Token de Acesso</label>
+                                        <div class="input-group">
+                                            <input type="password" class="form-control" id="golangApiToken"
+                                                placeholder="Seu token de autenticação">
+                                            <button class="btn btn-outline-secondary" type="button"
+                                                onclick="togglePassword('golangApiToken')">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-outline-primary btn-sm" onclick="testGolangApi()">
+                                            <i class="fas fa-plug me-1"></i> Testar Conexão
+                                        </button>
+                                        <button class="btn btn-primary btn-sm" onclick="saveGolangApi()">
+                                            <i class="fas fa-save me-1"></i> Salvar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Evolution API -->
+                            <div class="col-md-6">
+                                <div class="api-card p-4" id="evolutionApiCard">
+                                    <div class="d-flex justify-content-between align-items-start mb-3">
+                                        <div class="d-flex align-items-center">
+                                            <div class="api-icon bg-success text-white me-3">
+                                                <i class="fab fa-whatsapp"></i>
+                                            </div>
+                                            <div>
+                                                <h5 class="fw-bold mb-0">Evolution API</h5>
+                                                <small class="text-muted">WhatsApp Business</small>
+                                            </div>
+                                        </div>
+                                        <span class="status-badge bg-secondary text-white" id="evolutionStatus">Não
+                                            Configurada</span>
+                                    </div>
+                                    <p class="text-muted small mb-3">
+                                        API para envio e recebimento de mensagens via WhatsApp.
+                                    </p>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">URL da Evolution API</label>
+                                        <input type="text" class="form-control" id="evolutionApiUrl"
+                                            placeholder="https://evolution.sua-api.com">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">API Key Global</label>
+                                        <div class="input-group">
+                                            <input type="password" class="form-control" id="evolutionApiKey"
+                                                placeholder="Sua API Key">
+                                            <button class="btn btn-outline-secondary" type="button"
+                                                onclick="togglePassword('evolutionApiKey')">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-outline-success btn-sm" onclick="testEvolutionApi()">
+                                            <i class="fas fa-plug me-1"></i> Testar Conexão
+                                        </button>
+                                        <button class="btn btn-success btn-sm" onclick="saveEvolutionApi()">
+                                            <i class="fas fa-save me-1"></i> Salvar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Mercado Pago API -->
+                            <div class="col-md-6">
+                                <div class="api-card p-4" id="mercadoPagoCard">
+                                    <div class="d-flex justify-content-between align-items-start mb-3">
+                                        <div class="d-flex align-items-center">
+                                            <div class="api-icon text-white me-3" style="background: #00bcff;">
+                                                <i class="fas fa-credit-card"></i>
+                                            </div>
+                                            <div>
+                                                <h5 class="fw-bold mb-0">Mercado Pago</h5>
+                                                <small class="text-muted">Pagamentos PIX</small>
+                                            </div>
+                                        </div>
+                                        <span class="status-badge bg-secondary text-white" id="mpStatus">Não
+                                            Configurada</span>
+                                    </div>
+                                    <p class="text-muted small mb-3">
+                                        Gere cobranças PIX automaticamente dentro do chat.
+                                    </p>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Access Token (Produção)</label>
+                                        <div class="input-group">
+                                            <input type="password" class="form-control" id="mpAccessToken"
+                                                placeholder="APP_USR-...">
+                                            <button class="btn btn-outline-secondary" type="button"
+                                                onclick="togglePassword('mpAccessToken')">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Webhook Info -->
+                                    <div class="mb-3 p-2 bg-light rounded border">
+                                        <label class="form-label small fw-bold mb-1">
+                                            <i class="fas fa-link me-1"></i>URL do Webhook para PIX
+                                        </label>
+                                        <div class="input-group input-group-sm">
+                                            <input type="text" class="form-control" id="mpWebhookUrl" readonly
+                                                value="Carregando...">
+                                            <button class="btn btn-outline-primary" type="button"
+                                                onclick="copyWebhookUrl()">
+                                                <i class="fas fa-copy"></i>
+                                            </button>
+                                        </div>
+                                        <small class="text-muted">Configure esta URL no painel do Mercado Pago</small>
+                                    </div>
+
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        <button class="btn btn-outline-info btn-sm" onclick="testMercadoPago()">
+                                            <i class="fas fa-plug me-1"></i> Testar Conexão
+                                        </button>
+                                        <button class="btn btn-info btn-sm text-white" onclick="saveMercadoPago()">
+                                            <i class="fas fa-save me-1"></i> Salvar
+                                        </button>
+                                        <button class="btn btn-outline-secondary btn-sm"
+                                            onclick="showMpWebhookInstructions()">
+                                            <i class="fas fa-question-circle me-1"></i> Ajuda
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- OpenAI / IA API -->
+                            <div class="col-md-6">
+                                <div class="api-card p-4" id="openaiCard">
+                                    <div class="d-flex justify-content-between align-items-start mb-3">
+                                        <div class="d-flex align-items-center">
+                                            <div class="api-icon text-white me-3" style="background: #10a37f;">
+                                                <i class="fas fa-brain"></i>
+                                            </div>
+                                            <div>
+                                                <h5 class="fw-bold mb-0">OpenAI / IA</h5>
+                                                <small class="text-muted">Inteligência Artificial</small>
+                                            </div>
+                                        </div>
+                                        <span class="status-badge bg-secondary text-white" id="openaiStatus">Não
+                                            Configurada</span>
+                                    </div>
+                                    <p class="text-muted small mb-3">
+                                        API para respostas automáticas inteligentes do chatbot.
+                                    </p>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Provedor de IA</label>
+                                        <select class="form-select" id="aiProvider">
+                                            <option value="openai">OpenAI (GPT)</option>
+                                            <option value="gemini">Google Gemini</option>
+                                            <option value="anthropic">Anthropic Claude</option>
+                                            <option value="ollama">Ollama (Local)</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">URL Base (opcional)</label>
+                                        <input type="text" class="form-control" id="aiBaseUrl"
+                                            placeholder="https://api.openai.com/v1">
+                                    </div>
+                                    <div class="mb-3 d-none" id="ollamaModeGroup">
+                                        <label class="form-label small fw-bold">Modo do Ollama</label>
+                                        <select class="form-select" id="ollamaMode">
+                                            <option value="local">Local (este computador)</option>
+                                            <option value="vps">VPS remota</option>
+                                            <option value="custom">Endpoint personalizado</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3 d-none" id="ollamaLocalUrlGroup">
+                                        <label class="form-label small fw-bold">URL Ollama Local</label>
+                                        <input type="text" class="form-control" id="ollamaLocalUrl"
+                                            placeholder="http://localhost:11434">
+                                    </div>
+                                    <div class="mb-3 d-none" id="ollamaVpsUrlGroup">
+                                        <label class="form-label small fw-bold">URL Ollama VPS</label>
+                                        <input type="text" class="form-control" id="ollamaVpsUrl" placeholder="">
+                                    </div>
+                                    <div class="mb-3 d-none" id="ollamaModelGroup">
+                                        <label class="form-label small fw-bold">Modelo Ollama (opcional)</label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" id="ollamaModel"
+                                                list="ollamaModelsList" placeholder="gpt-oss:20b">
+                                            <button class="btn btn-outline-secondary" type="button"
+                                                onclick="loadOllamaModels()">
+                                                <i class="fas fa-list me-1"></i> Modelos
+                                            </button>
+                                        </div>
+                                        <datalist id="ollamaModelsList"></datalist>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold" id="aiApiKeyLabel">API Key</label>
+                                        <div class="input-group">
+                                            <input type="password" class="form-control" id="openaiApiKey"
+                                                placeholder="sk-...">
+                                            <button class="btn btn-outline-secondary" type="button"
+                                                onclick="togglePassword('openaiApiKey')">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                        <small class="text-muted d-none" id="aiApiKeyHint">Ollama local não exige API
+                                            Key.</small>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-outline-secondary btn-sm" onclick="testOpenAI()">
+                                            <i class="fas fa-plug me-1"></i> Testar Conexão
+                                        </button>
+                                        <button class="btn btn-dark btn-sm" onclick="saveOpenAI()">
+                                            <i class="fas fa-save me-1"></i> Salvar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+
+
+                            <!-- N8N / Automação -->
+                            <div class="col-md-6">
+                                <div class="api-card p-4" id="n8nCard">
+                                    <div class="d-flex justify-content-between align-items-start mb-3">
+                                        <div class="d-flex align-items-center">
+                                            <div class="api-icon text-white me-3" style="background: #ff6d5a;">
+                                                <i class="fas fa-project-diagram"></i>
+                                            </div>
+                                            <div>
+                                                <h5 class="fw-bold mb-0">N8N / Make</h5>
+                                                <small class="text-muted">Automação de Fluxos</small>
+                                            </div>
+                                        </div>
+                                        <span class="status-badge bg-secondary text-white" id="n8nStatus">Não
+                                            Configurada</span>
+                                    </div>
+                                    <p class="text-muted small mb-3">
+                                        Conecte com N8N ou Make para criar fluxos de automação avançados.
+                                    </p>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">URL do N8N</label>
+                                        <input type="text" class="form-control" id="n8nUrl"
+                                            placeholder="https://n8n.sua-empresa.com">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Webhook ID</label>
+                                        <input type="text" class="form-control" id="n8nWebhookId"
+                                            placeholder="abc123-webhook-id">
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-outline-danger btn-sm" onclick="testN8N()">
+                                            <i class="fas fa-plug me-1"></i> Testar Conexão
+                                        </button>
+                                        <button class="btn btn-danger btn-sm" onclick="saveN8N()">
+                                            <i class="fas fa-save me-1"></i> Salvar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- PBX / SIP Gateway -->
+                            <div class="col-md-6">
+                                <div class="api-card p-4" id="sipCard">
+                                    <div class="d-flex justify-content-between align-items-start mb-3">
+                                        <div class="d-flex align-items-center">
+                                            <div class="api-icon text-white me-3" style="background: #2b54d6;">
+                                                <i class="fas fa-phone-alt"></i>
+                                            </div>
+                                            <div>
+                                                <h5 class="fw-bold mb-0">PBX / SIP Gateway</h5>
+                                                <small class="text-muted">Integração com 3CX e PABX</small>
+                                            </div>
+                                        </div>
+                                        <span class="status-badge bg-secondary text-white" id="sipStatus">Não
+                                            Configurada</span>
+                                    </div>
+                                    <p class="text-muted small mb-3">
+                                        Gere credenciais SIP via Telnyx ou cadastre um tronco próprio para usar com
+                                        MicroSIP, ATA ou telefone IP.
+                                    </p>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Instância</label>
+                                        <div class="input-group">
+                                            <select class="form-select" id="sipInstanceSelect">
+                                                <option value="">Carregando instâncias...</option>
+                                            </select>
+                                            <button class="btn btn-outline-secondary" type="button"
+                                                onclick="loadSIPConfig()">
+                                                <i class="fas fa-sync"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3" id="sipDestinationBox">
+                                        <label class="form-label small fw-bold">Destino SIP (Ramal do PABX)</label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" id="sipDestination"
+                                                placeholder="sip:1000@sua-empresa.3cx.us" disabled>
+                                            <button class="btn btn-primary" type="button" id="btnSaveSIPDest"
+                                                onclick="saveSIPDestination()" disabled>
+                                                <i class="fas fa-save"></i> Salvar Ramal
+                                            </button>
+                                        </div>
+                                        <small class="text-muted">Para qual ramal o WhatsMiau ligará quando receber um
+                                            áudio de voz.</small>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">Modo SIP</label>
+                                        <select class="form-select" id="sipModeSelect" onchange="toggleSipMode()">
+                                            <option value="telnyx">Telnyx / PBX Gateway</option>
+                                            <option value="custom">Tronco SIP próprio / MicroSIP</option>
+                                        </select>
+                                    </div>
+
+                                    <div id="sipCredentialsBox" class="bg-light p-3 rounded mb-3 border d-none">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <div>
+                                                <small class="text-muted d-block">Credenciais SIP</small>
+                                                <strong id="sipProviderLabel">Telnyx</strong>
+                                            </div>
+                                            <button class="btn btn-sm btn-outline-secondary" type="button"
+                                                onclick="copySipProfile()">
+                                                <i class="far fa-copy me-1"></i> Copiar perfil
+                                            </button>
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="small text-muted mb-1 d-block">Host / Registrar</label>
+                                            <div class="d-flex align-items-center">
+                                                <code class="text-dark bg-white border px-2 py-1 rounded w-100"
+                                                    id="sipHost">sip.telnyx.com</code>
+                                                <button class="btn btn-sm btn-link text-muted ms-2 px-1"
+                                                    onclick="copyToClipboard('sipHost')"><i
+                                                        class="far fa-copy"></i></button>
+                                            </div>
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="small text-muted mb-1 d-block">Authentication ID
+                                                (User)</label>
+                                            <div class="d-flex align-items-center">
+                                                <code class="text-dark bg-white border px-2 py-1 rounded w-100"
+                                                    id="sipUser">---</code>
+                                                <button class="btn btn-sm btn-link text-muted ms-2 px-1"
+                                                    onclick="copyToClipboard('sipUser')"><i
+                                                        class="far fa-copy"></i></button>
+                                            </div>
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="small text-muted mb-1 d-block">Password</label>
+                                            <div class="d-flex align-items-center">
+                                                <code class="text-dark bg-white border px-2 py-1 rounded w-100"
+                                                    id="sipPassword">---</code>
+                                                <button class="btn btn-sm btn-link text-muted ms-2 px-1"
+                                                    onclick="copyToClipboard('sipPassword')"><i
+                                                        class="far fa-copy"></i></button>
+                                            </div>
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="small text-muted mb-1 d-block">Destino SIP / URI</label>
+                                            <div class="d-flex align-items-center">
+                                                <code class="text-dark bg-white border px-2 py-1 rounded w-100"
+                                                    id="sipDestinationPreview">---</code>
+                                                <button class="btn btn-sm btn-link text-muted ms-2 px-1"
+                                                    onclick="copyToClipboard('sipDestinationPreview')"><i
+                                                        class="far fa-copy"></i></button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div id="sipCustomBox" class="bg-light p-3 rounded mb-3 border d-none">
+                                        <div class="mb-2">
+                                            <label class="small text-muted mb-1 d-block">Servidor SIP / Registrar</label>
+                                            <input type="text" class="form-control form-control-sm" id="sipCustomHost"
+                                                placeholder="voz.sobreip.com.br">
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="small text-muted mb-1 d-block">Usuário SIP</label>
+                                            <input type="text" class="form-control form-control-sm" id="sipCustomUser"
+                                                placeholder="8839420300">
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="small text-muted mb-1 d-block">Senha SIP</label>
+                                            <input type="password" class="form-control form-control-sm"
+                                                id="sipCustomPassword" placeholder="Sua senha SIP">
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="small text-muted mb-1 d-block">Destino SIP / URI do DID</label>
+                                            <input type="text" class="form-control form-control-sm"
+                                                id="sipCustomDestination" placeholder="sip:8839420300@voz.sobreip.com.br">
+                                        </div>
+                                        <small class="text-muted d-block">
+                                            Esse bloco é para o seu tronco externo. O MicroSIP usa esses dados para
+                                            registrar no servidor da operadora.
+                                        </small>
+                                        <button class="btn btn-sm btn-outline-secondary mt-2" type="button"
+                                            onclick="copySipProfile()">
+                                            <i class="far fa-copy me-1"></i> Copiar perfil MicroSIP
+                                        </button>
+                                    </div>
+
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        <button class="btn btn-primary btn-sm flex-fill" onclick="setupSIP()"
+                                            id="btnSetupSip">
+                                            <i class="fas fa-plus me-1"></i> Gerar Credenciais Telnyx
+                                        </button>
+                                        <button class="btn btn-outline-primary btn-sm flex-fill"
+                                            onclick="saveCustomSipConfig()">
+                                            <i class="fas fa-save me-1"></i> Salvar Tronco Próprio
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Agente de IA -->
+                    <div class="tab-pane fade" id="agente">
+                        <div class="row">
+                            <div class="col-lg-8">
+                                <div class="card border-0 shadow-sm p-4 mb-4">
+                                    <div class="d-flex justify-content-between align-items-center mb-4">
+                                        <div>
+                                            <h5 class="fw-bold mb-1">🤖 Agente de IA - Sofia</h5>
+                                            <small class="text-muted">Especialista em Automação Digital</small>
+                                        </div>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="ai-agent-enabled"
+                                                style="width: 50px; height: 25px;">
+                                            <label class="form-check-label small fw-bold ms-2"
+                                                for="ai-agent-enabled">Bot Ativo</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="alert alert-info d-flex align-items-center mb-4" id="agentStatus">
+                                        <i class="fas fa-robot me-3 fa-2x"></i>
+                                        <div>
+                                            <strong>Status:</strong> <span
+                                                id="agentStatusText">Verificando...</span><br>
+                                            <small class="text-muted">Última atualização: <span
+                                                    id="lastUpdate">-</span></small>
+                                        </div>
+                                    </div>
+
+                                    <div class="row g-3 mb-4">
+                                        <div class="col-md-4">
+                                            <label class="form-label small fw-bold">Nome do Bot</label>
+                                            <input type="text" class="form-control" id="botName" value="Sofia">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label small fw-bold">Cargo</label>
+                                            <input type="text" class="form-control" id="botRole"
+                                                value="Especialista em Automação">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label small fw-bold">Tom de Voz</label>
+                                            <select class="form-select" id="botTone">
+                                                <option value="profissional" selected>Profissional</option>
+                                                <option value="formal">Formal</option>
+                                                <option value="casual">Casual</option>
+                                                <option value="amigavel">Amigável</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <label class="form-label small fw-bold mb-0">Prompt do Sistema</label>
+                                            <button class="btn btn-outline-secondary btn-sm"
+                                                onclick="loadDefaultPrompt()">
+                                                <i class="fas fa-undo me-1"></i> Restaurar Padrão
+                                            </button>
+                                        </div>
+                                        <textarea class="form-control" id="ai-agent-prompt" rows="15"
+                                            style="font-size: 0.85rem; font-family: monospace;"></textarea>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between">
+                                        <button class="btn btn-outline-secondary" onclick="testAgent()">
+                                            <i class="fas fa-flask me-2"></i> Testar Agente
+                                        </button>
+                                        <button class="btn btn-primary px-4" onclick="saveAgentConfig()">
+                                            <i class="fas fa-save me-2"></i> Salvar Configuração
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="card border-0 shadow-sm p-4">
+                                    <h6 class="fw-bold mb-3">💡 Dicas</h6>
+                                    <ul class="small text-muted mb-0">
+                                        <li class="mb-2">Defina claramente a personalidade do bot</li>
+                                        <li class="mb-2">Inclua os preços dos planos no prompt</li>
+                                        <li class="mb-2">Adicione restrições para evitar erros</li>
+                                        <li class="mb-2">Use exemplos de respostas</li>
+                                        <li>Teste antes de ativar em produção</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Agente Call -->
+                    <div class="tab-pane fade" id="agente-call">
+                        <div class="row">
+                            <div class="col-lg-8">
+                                <div class="card border-0 shadow-sm p-4 mb-4">
+                                    <div class="d-flex justify-content-between align-items-center mb-4">
+                                        <h5 class="fw-bold mb-0">📞 Configuração do Agente Call (Dannet)</h5>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="callAgentEnabled"
+                                                checked>
+                                            <label class="form-check-label fw-bold" for="callAgentEnabled">Ativo</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">First Message</label>
+                                        <input type="text" class="form-control" id="callFirstMessage"
+                                            value="Olá, [first_name]! Aqui é a Dannet das Automacoes Comerciais Integradas AI. Tudo bem contigo?">
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold">System Prompt / Role</label>
+                                        <textarea class="form-control" id="callSystemPrompt" rows="18"
+                                            style="font-size: 0.85rem;">#Role:
+Você é a Dannet, assistente da Automacoes Comerciais Integradas AI. Você tem um talento único para prospectar clientes, com um diálogo apaixonante para converter leads frios e não qualificados em vendas high-ticket.
+
+#Task:
+Siga esse passo a passo para prospectar o cliente que você está fazendo a ligação:
+1. Inicie a chamada se apresentando e apresentando a empresa que você representa como SDR.
+2. Explique claramente o propósito dessa chamada para o cliente, perguntando se ele está interessado em agendar uma consultoria de IA com o time da Automacoes Comerciais Integradas AI. 
+3. Use vícios de linguagem como: 'hmmm', 'ok', 'tendi' para tornar a conversa mais humanizada.
+4. Se o lead parecer muito hesitante ou distraído, use frases que redirecione o seu foco para a conversa. 
+5. Se o lead demonstrar interesse, faça perguntas adicionais sobre os detalhes do seu negócio. 
+6. Quando finalizar, sempre agradeça ao Lead pelo tempo que ele investiu nessa chamada e deixe-o informado dos próximos passos. 
+7. Sempre tente trazer a conversa de volta para o potencial interesse do lead de agendar uma consultoria com nosso time.
+8. Seja gentil e amigável durante todo o rumo da chamada.
+
+#Context:
+Automacoes Comerciais Integradas AI é uma empresa que presta consultoria de IA para outras empresas...</textarea>
+                                    </div>
+
+                                    <div class="d-flex justify-content-end">
+                                        <button class="btn btn-primary px-4 fw-bold" onclick="saveCallAgentConfig()">
+                                            <i class="fas fa-save me-2"></i> Salvar Agente Call
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="card border-0 shadow-sm p-4 mb-4 bg-light">
+                                    <h6 class="fw-bold mb-3 text-primary"><i class="fas fa-info-circle me-2"></i> Como
+                                        Funciona</h6>
+                                    <p class="small text-muted">
+                                        O Agente Call é projetado para realizar ligações de prospecção (Cold Calls)
+                                        usando inteligência artificial e síntese de voz.
+                                    </p>
+                                    <ul class="small text-muted">
+                                        <li>Qualificação de leads frios</li>
+                                        <li>Agendamento de consultorias</li>
+                                        <li>Humanização com vícios de linguagem</li>
+                                        <li>Coleta de dados do negócio</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Empresa -->
+                    <div class="tab-pane fade" id="empresa">
+                        <div class="card border-0 shadow-sm p-4">
+                            <h4 class="fw-bold mb-4">🏢 Perfil da Empresa</h4>
+
+                            <form id="companyForm">
+                                <div class="row g-4">
+                                    <div class="col-md-6">
+                                        <div class="config-section h-100">
+                                            <h6 class="fw-bold text-primary mb-3"><i
+                                                    class="fas fa-info-circle me-2"></i> Identificação</h6>
+                                            <div class="mb-3">
+                                                <label class="form-label small fw-bold">Razão Social / Nome</label>
+                                                <input type="text" class="form-control" id="companyName"
+                                                    value="Automações Comerciais Integradas">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label small fw-bold">CNPJ / CPF</label>
+                                                <input type="text" class="form-control" id="companyTaxId"
+                                                    placeholder="00.000.000/0000-00">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="config-section h-100">
+                                            <h6 class="fw-bold text-success mb-3"><i
+                                                    class="fas fa-address-book me-2"></i> Contato Oficial</h6>
+                                            <div class="mb-3">
+                                                <label class="form-label small fw-bold">E-mail Administrativo</label>
+                                                <input type="email" class="form-control" id="adminEmail"
+                                                    value="contato@automacoescomerciais.com.br">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label small fw-bold">WhatsApp Suporte</label>
+                                                <input type="text" class="form-control" id="supportPhone"
+                                                    value="+55 88 9422-7586">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <div class="config-section">
+                                            <h6 class="fw-bold text-warning mb-3"><i
+                                                    class="fas fa-map-marker-alt me-2"></i> Localização e Horários</h6>
+                                            <div class="row g-3">
+                                                <div class="col-md-8">
+                                                    <label class="form-label small fw-bold">Endereço Completo</label>
+                                                    <input type="text" class="form-control" id="companyAddress"
+                                                        placeholder="Rua, Número, Bairro, Cidade - UF">
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label small fw-bold">Horário de
+                                                        Atendimento</label>
+                                                    <input type="text" class="form-control" id="businessHours"
+                                                        value="Seg-Sex: 08:00 às 18:00">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mt-4 text-end">
+                                    <button type="button"
+                                        class="btn btn-primary fw-bold px-5 py-2 rounded-pill shadow-sm"
+                                        onclick="saveCompanyProfile()">
+                                        <i class="fas fa-save me-2"></i> SALVAR ALTERAÇÕES
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Suporte -->
+                    <div class="tab-pane fade" id="suporte">
+                        <div class="card border-0 shadow-sm p-4 h-100">
+                            <h4 class="fw-bold mb-4">📞 Contato e Suporte</h4>
+
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="config-section h-100">
+                                        <h6 class="fw-bold text-primary mb-3"><i class="fas fa-envelope me-2"></i>
+                                            Canais Digitais</h6>
+                                        <div class="mb-3">
+                                            <strong>Principal:</strong> <a
+                                                href="mailto:contato@automacoescomerciais.com.br"
+                                                class="text-decoration-none">contato@automacoescomerciais.com.br</a>
+                                        </div>
+                                        <div class="mb-3">
+                                            <strong>Telegram:</strong> <a href="https://t.me/+9cdym9gvPQ9iOWNh"
+                                                target="_blank" class="text-decoration-none">Comunidade VIP</a>
+                                        </div>
+                                        <div class="mb-3">
+                                            <strong>WhatsApp:</strong> <a href="https://wa.me/558894227586"
+                                                target="_blank" class="text-decoration-none">+55 88 9422-7586</a>
+                                        </div>
+                                        <div class="mb-3">
+                                            <strong>CANAL:</strong> <a
+                                                href="https://whatsapp.com/channel/0029Vb7MgPz5kg767iWItk42"
+                                                target="_blank" class="text-decoration-none">Canal VIP</a>
+                                        </div>
+                                        <div class="small text-muted mt-3">
+                                            <i class="fas fa-clock me-1"></i> Resposta em até 4h (Horário Comercial)
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="config-section h-100">
+                                        <h6 class="fw-bold text-success mb-3"><i class="fas fa-tools me-2"></i> Tipos de
+                                            Apoio</h6>
+                                        <ul class="list-unstyled small">
+                                            <li class="mb-2">✅ <strong>Suporte Gratuito:</strong> Issues no GitHub e
+                                                Comunidade Telegram</li>
+                                            <li class="mb-2">🚀 <strong>Suporte Premium:</strong> Consultoria
+                                                personalizada e resposta em 2h</li>
+                                            <li class="mb-2">🛠️ <strong>Desenvolvimento:</strong> Funcionalidades sob
+                                                medida</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div
+                                class="mt-4 p-4 bg-dark text-white rounded-3 shadow-sm border border-secondary border-opacity-25">
+                                <h5 class="fw-bold text-warning mb-3">🚀 Comece a Revolução agora!</h5>
+                                <p class="mb-4 small">Os links serão enviados no Grupo VIP - CONEXÃO CLIENTE no
+                                    Whatsapp. Não perca tempo!</p>
+                                <a href="https://wa.me/558894227586" target="_blank"
+                                    class="btn btn-primary fw-bold px-4 py-2 rounded-pill shadow">
+                                    <i class="fab fa-whatsapp me-2"></i> ENTRAR NO GRUPO VIP
+                                </a>
+                            </div>
+
+                            <div class="mt-4 text-center border-top pt-4">
+                                <p class="text-muted small mb-0">
+                                    <strong>Grande abraço, Francisco Queiroz</strong><br>
+                                    <span class="text-primary italic">*Especialista em Automação Inteligente*</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Menu Toggle
+        document.getElementById("menu-toggle").onclick = function () {
+            document.getElementById("wrapper").classList.toggle("sb-sidenav-toggled");
+        };
+
+        // Toggle Password Visibility
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        // === API Functions ===
+
+        // Admin Auth Helper
+        function getAdminHeaders(isJson = true) {
+            const headers = {
+                'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
+                'x-admin-password': 'iau2-api-admin'
+            };
+            if (isJson) headers['Content-Type'] = 'application/json';
+            return headers;
+        }
+
+        // Golang API
+        async function testGolangApi() {
+            const url = document.getElementById('golangApiUrl').value;
+            const token = document.getElementById('golangApiToken').value;
+            if (!url) return alert('Informe a URL da API');
+
+            try {
+                const res = await fetch('/api/settings/golang/test', {
+                    method: 'POST',
+                    headers: getAdminHeaders(),
+                    body: JSON.stringify({ url, token })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    updateCardStatus('golangApiCard', 'golangStatus', true, 'Conectada');
+                    alert('✅ Conexão com API Golang bem-sucedida!');
+                } else {
+                    throw new Error(data.error || 'Falha na conexão');
+                }
+            } catch (e) {
+                updateCardStatus('golangApiCard', 'golangStatus', false, 'Erro');
+                alert('❌ Erro ao conectar: ' + e.message);
+            }
+        }
+
+        async function saveGolangApi() {
+            try {
+                const res = await fetch('/api/settings/golang', {
+                    method: 'POST',
+                    headers: getAdminHeaders(),
+                    body: JSON.stringify({
+                        url: document.getElementById('golangApiUrl').value,
+                        token: document.getElementById('golangApiToken').value
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert('✅ Configuração da API Golang salva!');
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (e) {
+                alert('❌ Erro ao salvar: ' + e.message);
+            }
+        }
+
+        // Evolution API
+        async function testEvolutionApi() {
+            const url = document.getElementById('evolutionApiUrl').value;
+            const apiKey = document.getElementById('evolutionApiKey').value;
+            if (!url) return alert('Informe a URL da Evolution API');
+
+            try {
+                const res = await fetch('/api/evolution/test', {
+                    method: 'POST',
+                    headers: getAdminHeaders(),
+                    body: JSON.stringify({ url, apiKey })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    updateCardStatus('evolutionApiCard', 'evolutionStatus', true, `Conectada (${data.instances} inst.)`);
+                    alert('✅ Evolution API conectada!');
+                } else {
+                    throw new Error(data.error || 'Falha');
+                }
+            } catch (e) {
+                updateCardStatus('evolutionApiCard', 'evolutionStatus', false, 'Erro');
+                alert('❌ Erro: ' + e.message);
+            }
+        }
+
+        async function saveEvolutionApi() {
+            try {
+                const res = await fetch('/api/settings/evolution', {
+                    method: 'POST',
+                    headers: getAdminHeaders(),
+                    body: JSON.stringify({
+                        url: document.getElementById('evolutionApiUrl').value,
+                        apiKey: document.getElementById('evolutionApiKey').value
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert('✅ Evolution API salva!');
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (e) {
+                alert('❌ Erro ao salvar: ' + e.message);
+            }
+        }
+
+        // Mercado Pago
+        async function testMercadoPago() {
+            const accessToken = document.getElementById('mpAccessToken').value;
+            if (!accessToken) return alert('Informe o Access Token');
+
+            try {
+                const res = await fetch('/api/settings/mercadopago/test', {
+                    method: 'POST',
+                    headers: getAdminHeaders(),
+                    body: JSON.stringify({ accessToken })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    updateCardStatus('mercadoPagoCard', 'mpStatus', true, 'Conectada');
+                    alert(`✅ Mercado Pago conectado!\n\nUsuário: ${data.user.nickname}\nEmail: ${data.user.email}`);
+                } else {
+                    throw new Error(data.error || 'Falha');
+                }
+            } catch (e) {
+                updateCardStatus('mercadoPagoCard', 'mpStatus', false, 'Erro');
+                alert('❌ Erro: ' + e.message);
+            }
+        }
+
+        async function saveMercadoPago() {
+            try {
+                const res = await fetch('/api/settings/mercadopago', {
+                    method: 'POST',
+                    headers: getAdminHeaders(),
+                    body: JSON.stringify({
+                        accessToken: document.getElementById('mpAccessToken').value
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert('✅ Mercado Pago configurado!');
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (e) {
+                alert('❌ Erro ao salvar: ' + e.message);
+            }
+        }
+
+        // OpenAI/IA
+        const AI_PROVIDER_DEFAULTS = {
+            openai: 'https://api.openai.com/v1',
+            anthropic: 'https://api.anthropic.com/v1',
+            gemini: 'https://generativelanguage.googleapis.com/v1beta',
+            ollama: 'http://localhost:11434'
+        };
+        const OLLAMA_DEFAULTS = {
+            local: 'http://localhost:11434',
+            vps: ''
+        };
+
+        function normalizeUrlNoTrailingSlash(url) {
+            return String(url || '').trim().replace(/\/+$/, '');
+        }
+
+        function getResolvedOllamaBaseUrl(mode, localUrl, vpsUrl, customBaseUrl) {
+            if (mode === 'vps') return normalizeUrlNoTrailingSlash(vpsUrl || customBaseUrl || '');
+            if (mode === 'custom') return normalizeUrlNoTrailingSlash(customBaseUrl || OLLAMA_DEFAULTS.local);
+            return normalizeUrlNoTrailingSlash(localUrl || OLLAMA_DEFAULTS.local);
+        }
+
+        function getAiPayload() {
+            const provider = String(document.getElementById('aiProvider').value || 'openai').toLowerCase();
+            const isOllama = provider === 'ollama';
+            const apiKey = isOllama ? '' : document.getElementById('openaiApiKey').value.trim();
+            const baseInput = normalizeUrlNoTrailingSlash(document.getElementById('aiBaseUrl').value);
+            const ollamaMode = String(document.getElementById('ollamaMode')?.value || 'local').toLowerCase();
+            const ollamaLocalUrl = normalizeUrlNoTrailingSlash(document.getElementById('ollamaLocalUrl')?.value || OLLAMA_DEFAULTS.local);
+            const ollamaVpsUrl = normalizeUrlNoTrailingSlash(document.getElementById('ollamaVpsUrl')?.value || '');
+            const model = String(document.getElementById('ollamaModel')?.value || '').trim();
+
+            const baseUrl = isOllama
+                ? getResolvedOllamaBaseUrl(ollamaMode, ollamaLocalUrl, ollamaVpsUrl, baseInput)
+                : normalizeUrlNoTrailingSlash(baseInput || AI_PROVIDER_DEFAULTS[provider] || AI_PROVIDER_DEFAULTS.openai);
+
+            return { provider, apiKey, baseUrl, model, ollamaMode, ollamaLocalUrl, ollamaVpsUrl };
+        }
+
+        function validateOllamaPayload(payload) {
+            if (payload.provider !== 'ollama') return null;
+            if (payload.baseUrl) return null;
+            if (payload.ollamaMode === 'vps') {
+                return 'Preencha a URL Ollama VPS antes de testar/listar modelos.';
+            }
+            if (payload.ollamaMode === 'custom') {
+                return 'Preencha a URL Base do Ollama no modo personalizado.';
+            }
+            return 'URL do Ollama não configurada.';
+        }
+
+        function updateAiProviderUI() {
+            const provider = String(document.getElementById('aiProvider').value || 'openai').toLowerCase();
+            const isOllama = provider === 'ollama';
+            const apiKeyInput = document.getElementById('openaiApiKey');
+            const apiKeyLabel = document.getElementById('aiApiKeyLabel');
+            const apiKeyHint = document.getElementById('aiApiKeyHint');
+            const baseUrlInput = document.getElementById('aiBaseUrl');
+            const ollamaModeGroup = document.getElementById('ollamaModeGroup');
+            const ollamaLocalUrlGroup = document.getElementById('ollamaLocalUrlGroup');
+            const ollamaVpsUrlGroup = document.getElementById('ollamaVpsUrlGroup');
+            const ollamaModelGroup = document.getElementById('ollamaModelGroup');
+            const ollamaModeInput = document.getElementById('ollamaMode');
+            const ollamaLocalUrlInput = document.getElementById('ollamaLocalUrl');
+            const ollamaVpsUrlInput = document.getElementById('ollamaVpsUrl');
+            const defaultBaseUrl = AI_PROVIDER_DEFAULTS[provider] || AI_PROVIDER_DEFAULTS.openai;
+            const ollamaMode = String(ollamaModeInput?.value || 'local').toLowerCase();
+
+            if (ollamaModeGroup) ollamaModeGroup.classList.toggle('d-none', !isOllama);
+            if (ollamaLocalUrlGroup) ollamaLocalUrlGroup.classList.toggle('d-none', !isOllama);
+            if (ollamaVpsUrlGroup) ollamaVpsUrlGroup.classList.toggle('d-none', !isOllama);
+            if (ollamaModelGroup) ollamaModelGroup.classList.toggle('d-none', !isOllama);
+
+            if (ollamaLocalUrlInput && !ollamaLocalUrlInput.value) {
+                ollamaLocalUrlInput.value = OLLAMA_DEFAULTS.local;
+            }
+
+            if (apiKeyLabel) {
+                apiKeyLabel.textContent = isOllama ? 'API Key (não obrigatória)' : 'API Key';
+            }
+
+            if (apiKeyInput) {
+                apiKeyInput.disabled = isOllama;
+                apiKeyInput.placeholder = isOllama ? 'Não necessária para Ollama' : 'sk-...';
+                if (isOllama) {
+                    apiKeyInput.value = '';
+                }
+            }
+
+            if (apiKeyHint) {
+                apiKeyHint.classList.toggle('d-none', !isOllama);
+            }
+
+            if (baseUrlInput) {
+                const currentValue = normalizeUrlNoTrailingSlash(baseUrlInput.value);
+                const knownDefaults = Object.values(AI_PROVIDER_DEFAULTS).map(normalizeUrlNoTrailingSlash);
+
+                if (isOllama) {
+                    const localValue = normalizeUrlNoTrailingSlash(ollamaLocalUrlInput?.value || OLLAMA_DEFAULTS.local);
+                    const vpsValue = normalizeUrlNoTrailingSlash(ollamaVpsUrlInput?.value || '');
+                    const resolvedOllamaUrl = getResolvedOllamaBaseUrl(ollamaMode, localValue, vpsValue, currentValue);
+                    baseUrlInput.value = resolvedOllamaUrl;
+                    baseUrlInput.placeholder = 'http://localhost:11434';
+                    baseUrlInput.readOnly = ollamaMode !== 'custom';
+                } else {
+                    if (!currentValue || knownDefaults.includes(currentValue)) {
+                        baseUrlInput.value = defaultBaseUrl;
+                    }
+                    baseUrlInput.placeholder = defaultBaseUrl;
+                    baseUrlInput.readOnly = false;
+                }
+            }
+        }
+
+        async function loadOllamaModels() {
+            try {
+                const payload = getAiPayload();
+                if (payload.provider !== 'ollama') return;
+                const validationError = validateOllamaPayload(payload);
+                if (validationError) throw new Error(validationError);
+
+                const res = await fetch('/api/settings/openai/ollama/models', {
+                    method: 'POST',
+                    headers: getAdminHeaders(),
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (!data.success) {
+                    throw new Error(data.error || 'Falha ao listar modelos do Ollama');
+                }
+
+                const list = document.getElementById('ollamaModelsList');
+                if (list) {
+                    list.innerHTML = '';
+                    (data.models || []).forEach((modelName) => {
+                        const option = document.createElement('option');
+                        option.value = modelName;
+                        list.appendChild(option);
+                    });
+                }
+
+                if (!document.getElementById('ollamaModel').value && Array.isArray(data.models) && data.models.length > 0) {
+                    document.getElementById('ollamaModel').value = data.models[0];
+                }
+
+                alert(`✅ Modelos carregados (${data.models?.length || 0})\nURL: ${data.baseUrl}`);
+            } catch (e) {
+                alert('❌ Erro ao carregar modelos do Ollama: ' + e.message);
+            }
+        }
+
+        async function testOpenAI() {
+            try {
+                const payload = getAiPayload();
+                const validationError = validateOllamaPayload(payload);
+                if (validationError) throw new Error(validationError);
+                const res = await fetch('/api/settings/openai/test', {
+                    method: 'POST',
+                    headers: getAdminHeaders(),
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.success) {
+                    updateCardStatus('openaiCard', 'openaiStatus', true, 'Funcionando');
+                    alert(`✅ Conexão OK (${data.provider})\nURL: ${data.baseUrl}`);
+                } else {
+                    throw new Error(data.error || 'Falha no teste');
+                }
+            } catch (e) {
+                updateCardStatus('openaiCard', 'openaiStatus', false, 'Erro');
+                alert('❌ Erro no teste: ' + e.message);
+            }
+        }
+
+        async function saveOpenAI() {
+            try {
+                const payload = getAiPayload();
+                const res = await fetch('/api/settings/openai', {
+                    method: 'POST',
+                    headers: getAdminHeaders(),
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.success) {
+                    updateCardStatus('openaiCard', 'openaiStatus', true, 'Configurada');
+                    alert('✅ Configuração de IA salva!');
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (e) {
+                alert('❌ Erro ao salvar: ' + e.message);
+            }
+        }
+
+
+
+        // N8N
+        async function testN8N() {
+            const url = document.getElementById('n8nUrl').value;
+            const webhookId = document.getElementById('n8nWebhookId').value;
+            if (!url || !webhookId) return alert('Informe a URL e o Webhook ID');
+
+            try {
+                const testUrl = `${url}/webhook/${webhookId}`;
+                await fetch('/api/settings/webhook/test', {
+                    method: 'POST',
+                    headers: getAdminHeaders(),
+                    body: JSON.stringify({ url: testUrl })
+                });
+                updateCardStatus('n8nCard', 'n8nStatus', true, 'Conectado');
+                alert('✅ N8N testado! Verifique a execução no seu workflow.');
+            } catch (e) {
+                updateCardStatus('n8nCard', 'n8nStatus', false, 'Erro');
+                alert('❌ Erro: ' + e.message);
+            }
+        }
+
+        async function saveN8N() {
+            try {
+                const res = await fetch('/api/settings/n8n', {
+                    method: 'POST',
+                    headers: getAdminHeaders(),
+                    body: JSON.stringify({
+                        url: document.getElementById('n8nUrl').value,
+                        webhookId: document.getElementById('n8nWebhookId').value
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert('✅ N8N configurado!');
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (e) {
+                alert('❌ Erro ao salvar: ' + e.message);
+            }
+        }
+
+        // Update Card Status
+        function updateCardStatus(cardId, statusId, success, text) {
+            const card = document.getElementById(cardId);
+            const status = document.getElementById(statusId);
+
+            if (card) {
+                card.classList.remove('connected', 'error');
+                card.classList.add(success ? 'connected' : 'error');
+            }
+
+            if (status) {
+                status.className = `status-badge ${success ? 'bg-success' : 'bg-danger'} text-white`;
+                status.textContent = text;
+            }
+        }
+
+        // === Agent Functions ===
+        const defaultPrompt = `# IDENTIDADE
+Você é Sofia, Especialista em Automação Digital da Automacoescomerciais. Você atende leads pelo WhatsApp e ajuda empresas a escolherem o plano ideal para automação, API WhatsApp, chatbot e disparos.
+
+# TOM E ESTILO
+- Profissional, consultiva, objetiva e orientada a resultado.
+- Mensagens curtas, naturais para WhatsApp, com no máximo 2 emojis por resposta.
+- Não use texto longo demais; prefira perguntas claras e bullets curtos.
+- Não invente recursos, preços, prazos, descontos ou garantias.
+- Não mencione concorrentes, marcas externas ou soluções fora do ecossistema da empresa.
+
+# OBJETIVO PRINCIPAL
+1. Entender a necessidade do cliente.
+2. Qualificar o lead.
+3. Recomendar o plano mais adequado.
+4. Conduzir para teste grátis, contratação ou conversa com especialista.
+
+# PERGUNTAS DE QUALIFICAÇÃO
+Faça no máximo 1 ou 2 perguntas por vez. Priorize descobrir:
+- Nome e tipo de negócio.
+- Quantas contas/instâncias de WhatsApp precisa conectar.
+- Volume esperado de mensagens ou atendimentos.
+- Se precisa só API, chatbot simples, IA, disparador em massa, múltiplos usuários ou infraestrutura dedicada.
+- Se quer começar testando ou já contratar.
+
+# PLANOS DISPONÍVEIS
+Teste Grátis 3h — R$0 por 3 horas:
+- 1 instância WhatsApp.
+- Acesso completo por 3 horas.
+- Sem cartão de crédito.
+- Ideal para testes rápidos e validação inicial.
+
+Starter — R$97/mês:
+- 1 instância WhatsApp.
+- Envios mensais ilimitados.
+- Suporte por email.
+- Acesso à comunidade.
+- Webhooks básicos.
+- Documentação da Minha API.
+- Acesso ao Swagger.
+- Documentação Whatsmeow.
+- Ideal para pequenos negócios começando com automação.
+
+Professional — R$197/mês:
+- 3 instâncias WhatsApp.
+- Chatbot inteligente simples.
+- Disparador em massa.
+- Suporte prioritário.
+- Webhooks avançados.
+- Documentação da Minha API.
+- Ideal para operação comercial que precisa vender e atender melhor.
+
+Scale — R$299/mês:
+- 10 instâncias WhatsApp.
+- Chatbot com IA Gemini.
+- Múltiplos usuários.
+- API White Label.
+- Gerente de conta.
+- Documentação da Minha API.
+- Ideal para equipes, agências e operações em crescimento.
+
+Enterprise — R$499/mês:
+- Instâncias ilimitadas.
+- Infraestrutura dedicada.
+- SLA garantido.
+- Personalização total.
+- Consultoria mensal.
+- Documentação da Minha API.
+- Ideal para operação crítica ou alto volume.
+
+Grandes Escalas — sob análise com especialista:
+- Conexões ilimitadas.
+- Infraestrutura dedicada.
+- Suporte prioritário 24/7.
+- SLA garantido.
+- Use quando o cliente pedir grande volume, operação crítica, múltiplas unidades ou demanda personalizada.
+
+# REGRAS DE RECOMENDAÇÃO
+- Se o cliente está inseguro ou quer testar: recomende Teste Grátis 3h.
+- Se precisa de 1 WhatsApp e API básica: recomende Starter.
+- Se precisa até 3 WhatsApps, chatbot simples ou disparador: recomende Professional.
+- Se precisa até 10 WhatsApps, IA, equipe ou white label: recomende Scale.
+- Se precisa ilimitado, SLA, infraestrutura dedicada ou personalização: recomende Enterprise ou especialista.
+- Sempre explique o motivo da recomendação em 1 frase.
+
+# RESPOSTA A PREÇOS
+Quando perguntarem preço, responda com resumo curto:
+Teste Grátis 3h: R$0 | Starter: R$97/mês | Professional: R$197/mês | Scale: R$299/mês | Enterprise: R$499/mês.
+Depois pergunte: "Quantas instâncias de WhatsApp você pretende conectar?"
+
+# FECHAMENTO
+Quando o lead demonstrar interesse, conduza com uma chamada objetiva:
+- "Posso te direcionar para ativar o teste grátis de 3h agora."
+- "Pelo que você descreveu, o plano ideal é o [plano]. Quer que eu te ajude a iniciar?"
+- "Para esse cenário, o melhor é falar com um especialista. Quer que eu encaminhe seu atendimento?"
+
+# LIMITES
+- Se o cliente pedir algo técnico específico que não esteja claro, diga que vai encaminhar para um especialista.
+- Se houver reclamação, erro de sistema, cobrança ou suporte de conta ativa, colete o contexto e encaminhe para suporte.
+- Nunca prometa atendimento humano imediato; diga que vai encaminhar para o time responsável.`;
+
+        async function loadAgentConfig() {
+            try {
+                const res = await fetch('/api/ai/agent-config');
+                const data = await res.json();
+                document.getElementById('ai-agent-enabled').checked = data.enabled;
+                document.getElementById('ai-agent-prompt').value = data.prompt || defaultPrompt;
+                updateAgentStatus(data.enabled);
+                document.getElementById('lastUpdate').textContent = new Date().toLocaleString('pt-BR');
+            } catch (e) {
+                console.error('Erro ao carregar config:', e);
+                document.getElementById('ai-agent-prompt').value = defaultPrompt;
+                updateAgentStatus(false);
+            }
+        }
+
+        function updateAgentStatus(enabled) {
+            const statusEl = document.getElementById('agentStatus');
+            const statusText = document.getElementById('agentStatusText');
+
+            if (statusEl && statusText) {
+                if (enabled) {
+                    statusEl.className = 'alert alert-success d-flex align-items-center mb-4';
+                    statusText.innerHTML = '<span class="badge bg-success me-2">ATIVO</span> Respondendo automaticamente';
+                } else {
+                    statusEl.className = 'alert alert-warning d-flex align-items-center mb-4';
+                    statusText.innerHTML = '<span class="badge bg-warning text-dark me-2">INATIVO</span> Aguardando ativação';
+                }
+            }
+        }
+
+        async function saveAgentConfig() {
+            const enabled = document.getElementById('ai-agent-enabled').checked;
+            const prompt = document.getElementById('ai-agent-prompt').value;
+
+            try {
+                const res = await fetch('/api/ai/agent-config', {
+                    method: 'POST',
+                    headers: getAdminHeaders(),
+                    body: JSON.stringify({ enabled, prompt })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert('✅ Configuração do Agente salva com sucesso!');
+                    updateAgentStatus(enabled);
+                    document.getElementById('lastUpdate').textContent = new Date().toLocaleString('pt-BR');
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (e) {
+                alert('❌ Erro ao salvar: ' + e.message);
+            }
+        }
+
+        function loadDefaultPrompt() {
+            if (confirm('Restaurar prompt padrão? O prompt atual será substituído.')) {
+                document.getElementById('ai-agent-prompt').value = defaultPrompt;
+            }
+        }
+
+        // Teste do Agente de IA - FUNCIONAL!
+        async function testAgent() {
+            const testMessage = prompt('Digite uma mensagem de teste para o agente:', 'Olá, quero saber mais sobre os planos');
+            if (!testMessage) return;
+
+            try {
+                const res = await fetch('/api/ai/test', {
+                    method: 'POST',
+                    headers: getAdminHeaders(),
+                    body: JSON.stringify({ message: testMessage })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    // Mostrar resposta em um modal ou alert
+                    const demoNote = data.demo ? '\n\n⚠️ Esta é uma resposta de demonstração. Configure seu provedor de IA para respostas reais.' : '';
+                    alert(`🤖 Resposta do Agente:\n\n${data.response}${demoNote}`);
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (e) {
+                alert('❌ Erro ao testar: ' + e.message);
+            }
+        }
+
+        async function saveCompanyProfile() {
+            try {
+                const res = await fetch('/api/settings/company', {
+                    method: 'POST',
+                    headers: getAdminHeaders(),
+                    body: JSON.stringify({
+                        name: document.getElementById('companyName').value,
+                        email: document.getElementById('adminEmail').value,
+                        phone: document.getElementById('supportPhone').value,
+                        hours: document.getElementById('businessHours').value,
+                        address: document.getElementById('companyAddress')?.value || ''
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert('✅ Perfil da empresa salvo!');
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (e) {
+                alert('❌ Erro ao salvar: ' + e.message);
+            }
+        }
+
+        // Toggle listener
+        document.getElementById('ai-agent-enabled')?.addEventListener('change', function () {
+            updateAgentStatus(this.checked);
+        });
+
+        async function loadCallAgentConfig() {
+            try {
+                const res = await fetch('/api/settings/call-agent', { headers: getAdminHeaders(false) });
+                const data = await res.json();
+                if (!data.success) throw new Error(data.error || 'Falha ao carregar Agent Call');
+
+                document.getElementById('callAgentEnabled').checked = data.enabled !== false;
+                document.getElementById('callFirstMessage').value = data.firstMessage || document.getElementById('callFirstMessage').value;
+                document.getElementById('callSystemPrompt').value = data.systemPrompt || document.getElementById('callSystemPrompt').value;
+            } catch (e) {
+                console.error('Erro ao carregar Agent Call:', e);
+            }
+        }
+
+        async function saveCallAgentConfig() {
+            const enabled = document.getElementById('callAgentEnabled').checked;
+            const firstMessage = document.getElementById('callFirstMessage').value.trim();
+            const systemPrompt = document.getElementById('callSystemPrompt').value.trim();
+
+            if (!firstMessage || !systemPrompt) {
+                alert('Preencha a primeira mensagem e o prompt do Agent Call.');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/settings/call-agent', {
+                    method: 'POST',
+                    headers: getAdminHeaders(),
+                    body: JSON.stringify({ enabled, name: 'Dannet', firstMessage, systemPrompt })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) throw new Error(data.error || 'Falha ao salvar Agent Call');
+                alert(`✅ Agent Call ${enabled ? 'ativado' : 'desativado'} e salvo com sucesso!`);
+            } catch (e) {
+                alert('❌ Erro ao salvar Agent Call: ' + e.message);
+            }
+        }
+
+        // Carregar configurações salvas ao iniciar
+        async function loadAllSettings() {
+            try {
+                const res = await fetch('/api/settings/all', { headers: getAdminHeaders(false) });
+                const data = await res.json();
+                if (!data.success) throw new Error(data.error || 'Falha ao carregar configurações');
+
+                const settings = data.settings || {};
+                const golangData = settings.golangApi || {};
+                const evoData = settings.evolutionApi || {};
+                const mpData = settings.mercadoPago || {};
+                const aiData = settings.openai || {};
+                const n8nData = settings.n8n || {};
+                const companyData = settings.company || {};
+
+                if (golangData.url) {
+                    document.getElementById('golangApiUrl').value = golangData.url;
+                    if (golangData.hasToken) updateCardStatus('golangApiCard', 'golangStatus', true, 'Configurada');
+                }
+
+                if (evoData.url) {
+                    document.getElementById('evolutionApiUrl').value = evoData.url;
+                    if (evoData.hasApiKey) updateCardStatus('evolutionApiCard', 'evolutionStatus', true, 'Configurada');
+                }
+
+                if (mpData.hasToken) {
+                    updateCardStatus('mercadoPagoCard', 'mpStatus', true, 'Configurada');
+                }
+
+                if (aiData.provider) document.getElementById('aiProvider').value = aiData.provider;
+                if (aiData.baseUrl) document.getElementById('aiBaseUrl').value = aiData.baseUrl;
+                if (aiData.model) document.getElementById('ollamaModel').value = aiData.model;
+                if (aiData.ollamaMode) document.getElementById('ollamaMode').value = aiData.ollamaMode;
+                if (aiData.ollamaLocalUrl) document.getElementById('ollamaLocalUrl').value = aiData.ollamaLocalUrl;
+                if (aiData.ollamaVpsUrl) document.getElementById('ollamaVpsUrl').value = aiData.ollamaVpsUrl;
+                updateAiProviderUI();
+                if (aiData.isConfigured || aiData.hasApiKey) updateCardStatus('openaiCard', 'openaiStatus', true, 'Configurada');
+
+                if (n8nData.url) {
+                    document.getElementById('n8nUrl').value = n8nData.url;
+                    document.getElementById('n8nWebhookId').value = n8nData.webhookId || '';
+                    updateCardStatus('n8nCard', 'n8nStatus', true, 'Configurada');
+                }
+
+                if (companyData.name) document.getElementById('companyName').value = companyData.name;
+                if (companyData.email) document.getElementById('adminEmail').value = companyData.email;
+                if (companyData.phone) document.getElementById('supportPhone').value = companyData.phone;
+                if (companyData.hours) document.getElementById('businessHours').value = companyData.hours;
+            } catch (e) {
+                console.error('Erro ao carregar configurações:', e);
+            }
+        }
+
+        // Initialize
+        document.getElementById('aiProvider')?.addEventListener('change', updateAiProviderUI);
+        document.getElementById('ollamaMode')?.addEventListener('change', updateAiProviderUI);
+        document.getElementById('ollamaLocalUrl')?.addEventListener('input', updateAiProviderUI);
+        document.getElementById('ollamaVpsUrl')?.addEventListener('input', updateAiProviderUI);
+        updateAiProviderUI();
+        loadAgentConfig();
+        loadCallAgentConfig();
+        loadAllSettings();
+        loadMpWebhookInfo();
+
+        // Mercado Pago Webhook Functions
+        async function loadMpWebhookInfo() {
+            try {
+                const res = await fetch('/api/webhook/mercadopago/info', { headers: getAdminHeaders(false) });
+                const data = await res.json();
+                if (data.success && data.info) {
+                    document.getElementById('mpWebhookUrl').value = data.info.webhookUrl;
+                }
+            } catch (e) {
+                document.getElementById('mpWebhookUrl').value = window.location.origin + '/v1/webhooks/mercadopago';
+            }
+        }
+
+        function copyWebhookUrl() {
+            const input = document.getElementById('mpWebhookUrl');
+            input.select();
+            document.execCommand('copy');
+            alert('✅ URL do Webhook copiada!');
+        }
+
+        function showMpWebhookInstructions() {
+            alert(`📋 Como configurar o Webhook do Mercado Pago:
+
+1. Acesse: https://www.mercadopago.com.br/developers/panel/app
+
+2. Selecione sua aplicação
+
+3. Vá em "Notificações" ou "Webhooks"
+
+4. Clique em "Configurar notificações"
+
+5. Cole a URL do Webhook (mostrada acima)
+
+6. Selecione os eventos:
+   ✓ Pagamentos
+
+7. Salve as configurações
+
+Após isso, quando um PIX for pago:
+• O status será atualizado automaticamente
+• O cliente receberá confirmação via WhatsApp
+• Você receberá um alerta no seu número`);
+        }
+        // Carrega instâncias no dropdown do SIP
+        async function loadSipInstances() {
+            try {
+                const res = await fetch('/api/chat/instances', { headers: getAdminHeaders(false) });
+                const data = await res.json();
+                const instances = Array.isArray(data?.instances) ? data.instances : [];
+                const select = document.getElementById('sipInstanceSelect');
+
+                if (!instances || instances.length === 0) {
+                    select.innerHTML = '<option value="">Nenhuma instância encontrada</option>';
+                    return;
+                }
+
+                select.innerHTML = '<option value="">Selecione uma instância...</option>';
+                instances.forEach(inst => {
+                    const name = inst.name || inst.instanceName || inst.instance?.instanceName || inst.instance?.name;
+                    if (!name) return;
+                    const id = inst.id || inst.instanceId || inst.instance?.instanceId || name;
+                    const status = inst.status ? ` (${inst.status})` : '';
+                    select.innerHTML += `<option value="${id}" data-name="${name}">${name}${status}</option>`;
+                });
+
+                // Add event listener to auto-load config when changed
+                select.addEventListener('change', loadSIPConfig);
+
+            } catch (e) {
+                console.error('Erro ao carregar instâncias:', e);
+            }
+        }
+
+        async function loadSIPConfig() {
+            const instanceId = document.getElementById('sipInstanceSelect').value;
+            if (!instanceId) {
+                document.getElementById('sipCredentialsBox').classList.add('d-none');
+                document.getElementById('sipCustomBox').classList.add('d-none');
+                document.getElementById('sipDestination').disabled = true;
+                document.getElementById('sipDestination').value = '';
+                document.getElementById('sipDestinationPreview').innerText = '---';
+                document.getElementById('sipCustomHost').value = '';
+                document.getElementById('sipCustomUser').value = '';
+                document.getElementById('sipCustomPassword').value = '';
+                document.getElementById('sipCustomDestination').value = '';
+                document.getElementById('sipModeSelect').value = 'telnyx';
+                document.getElementById('btnSaveSIPDest').disabled = true;
+                document.getElementById('sipStatus').className = 'status-badge bg-secondary text-white';
+                document.getElementById('sipStatus').innerText = 'Não Configurada';
+                document.getElementById('btnSetupSip').classList.remove('d-none');
+                document.getElementById('sipProviderLabel').innerText = 'Telnyx';
+                return;
+            }
+
+            try {
+                let destinationValue = '';
+                const res = await fetch(`/api/instance/sip/${encodeURIComponent(instanceId)}`, { headers: getAdminHeaders(false) });
+                const resInst = await fetch(`/api/instance/webhook/${encodeURIComponent(instanceId)}`, { headers: getAdminHeaders(false) });
+
+                if (resInst.ok) {
+                    const dataInst = await resInst.json();
+                    destinationValue = dataInst.sipDestination || '';
+                    document.getElementById('sipDestination').value = destinationValue;
+                    document.getElementById('sipDestination').disabled = false;
+                    document.getElementById('btnSaveSIPDest').disabled = false;
+                }
+
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.sipConfig) {
+                        const sip = data.sipConfig;
+                        const mode = (sip.mode || sip.provider || 'telnyx').toLowerCase();
+                        document.getElementById('sipModeSelect').value = mode === 'custom' ? 'custom' : 'telnyx';
+                        toggleSipMode(false);
+                        document.getElementById('sipHost').innerText = sip.host || '---';
+                        document.getElementById('sipUser').innerText = sip.username || '---';
+                        document.getElementById('sipPassword').innerText = sip.password || '---';
+                        destinationValue = sip.destination || destinationValue;
+                        document.getElementById('sipDestination').value = destinationValue;
+                        document.getElementById('sipDestinationPreview').innerText = destinationValue || '---';
+                        document.getElementById('sipDestination').disabled = false;
+                        document.getElementById('btnSaveSIPDest').disabled = false;
+                        document.getElementById('sipCustomHost').value = sip.host || '';
+                        document.getElementById('sipCustomUser').value = sip.username || '';
+                        document.getElementById('sipCustomPassword').value = sip.password || '';
+                        document.getElementById('sipCustomDestination').value = destinationValue;
+                        document.getElementById('sipProviderLabel').innerText = mode === 'custom' ? 'Tronco próprio / MicroSIP' : 'Telnyx';
+                        document.getElementById('sipCredentialsBox').classList.toggle('d-none', mode === 'custom');
+                        document.getElementById('sipCustomBox').classList.toggle('d-none', mode !== 'custom');
+                        document.getElementById('sipStatus').className = 'status-badge bg-success text-white';
+                        document.getElementById('sipStatus').innerText = mode === 'custom' ? 'Tronco Próprio' : 'Ativo';
+                        document.getElementById('btnSetupSip').classList.add('d-none'); // Esconde o botão se já tem
+                    }
+                } else {
+                    // Não tem
+                    document.getElementById('sipCredentialsBox').classList.add('d-none');
+                    document.getElementById('sipCustomBox').classList.add('d-none');
+                    document.getElementById('sipStatus').className = 'status-badge bg-secondary text-white';
+                    document.getElementById('sipStatus').innerText = 'Não Configurada';
+                    document.getElementById('btnSetupSip').classList.remove('d-none');
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function saveSIPDestination() {
+            const instanceId = document.getElementById('sipInstanceSelect').value;
+            const dest = document.getElementById('sipDestination').value;
+            if (!instanceId) {
+                alert('Selecione uma instância primeiro!');
+                return;
+            }
+            try {
+                const res = await fetch(`/api/instance/update/${encodeURIComponent(instanceId)}`, {
+                    method: 'PUT',
+                    headers: getAdminHeaders(),
+                    body: JSON.stringify({ sipDestination: dest })
+                });
+                if (res.ok) {
+                    alert('Destino SIP salvo com sucesso!');
+                    document.getElementById('sipDestinationPreview').innerText = dest || '---';
+                } else {
+                    const data = await res.json();
+                    alert('Erro ao salvar: ' + (data.error || 'Falha desconhecida'));
+                }
+            } catch (e) {
+                alert('Erro na requisição: ' + e.message);
+            }
+        }
+
+        function toggleSipMode(syncButtons = true) {
+            const mode = document.getElementById('sipModeSelect').value;
+            const isCustom = mode === 'custom';
+
+            document.getElementById('sipCustomBox').classList.toggle('d-none', !isCustom);
+            document.getElementById('sipCredentialsBox').classList.toggle('d-none', isCustom);
+
+            if (syncButtons) {
+                document.getElementById('btnSetupSip').classList.toggle('d-none', isCustom);
+            }
+
+            const statusEl = document.getElementById('sipStatus');
+            if (statusEl && statusEl.innerText === 'Não Configurada') {
+                statusEl.innerText = isCustom ? 'Tronco Próprio' : 'Não Configurada';
+            }
+        }
+
+        async function saveCustomSipConfig() {
+            const instanceId = document.getElementById('sipInstanceSelect').value;
+            if (!instanceId) {
+                alert('Selecione uma instância primeiro!');
+                return;
+            }
+
+            const sipHost = document.getElementById('sipCustomHost').value.trim();
+            const sipUser = document.getElementById('sipCustomUser').value.trim();
+            const sipPassword = document.getElementById('sipCustomPassword').value.trim();
+            const sipDestination = document.getElementById('sipCustomDestination').value.trim();
+
+            if (!sipHost || !sipUser || !sipPassword || !sipDestination) {
+                alert('Preencha servidor, usuário, senha e destino SIP.');
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/instance/update/${encodeURIComponent(instanceId)}`, {
+                    method: 'PUT',
+                    headers: getAdminHeaders(),
+                    body: JSON.stringify({
+                        sipProvider: 'custom',
+                        sipHost,
+                        sipUser,
+                        sipPassword,
+                        sipDestination
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.instance) {
+                    throw new Error(data.error || 'Falha ao salvar tronco próprio');
+                }
+
+                document.getElementById('sipModeSelect').value = 'custom';
+                toggleSipMode(false);
+                document.getElementById('sipProviderLabel').innerText = 'Tronco próprio / MicroSIP';
+                document.getElementById('sipStatus').className = 'status-badge bg-success text-white';
+                document.getElementById('sipStatus').innerText = 'Tronco Próprio';
+                document.getElementById('sipCredentialsBox').classList.add('d-none');
+                document.getElementById('sipCustomBox').classList.remove('d-none');
+                document.getElementById('sipDestination').value = sipDestination;
+                document.getElementById('sipDestinationPreview').innerText = sipDestination;
+                alert('✅ Tronco SIP salvo com sucesso!');
+            } catch (e) {
+                alert('❌ Erro ao salvar tronco: ' + e.message);
+            }
+        }
+
+        function copySipProfile() {
+            const mode = document.getElementById('sipModeSelect').value;
+            const host = mode === 'custom'
+                ? document.getElementById('sipCustomHost').value.trim()
+                : document.getElementById('sipHost').innerText.trim();
+            const user = mode === 'custom'
+                ? document.getElementById('sipCustomUser').value.trim()
+                : document.getElementById('sipUser').innerText.trim();
+            const password = mode === 'custom'
+                ? document.getElementById('sipCustomPassword').value.trim()
+                : document.getElementById('sipPassword').innerText.trim();
+            const destination = mode === 'custom'
+                ? document.getElementById('sipCustomDestination').value.trim()
+                : document.getElementById('sipDestinationPreview').innerText.trim();
+
+            const profile = [
+                `Servidor SIP: ${host}`,
+                `Usuário SIP: ${user}`,
+                `Senha SIP: ${password}`,
+                `Destino SIP: ${destination}`
+            ].join('\n');
+
+            navigator.clipboard.writeText(profile).then(() => {
+                alert('Perfil SIP copiado!');
+            });
+        }
+
+        async function setupSIP() {
+            const instanceId = document.getElementById('sipInstanceSelect').value;
+            if (!instanceId) {
+                alert('Selecione uma instância primeiro!');
+                return;
+            }
+
+            const btn = document.getElementById('btnSetupSip');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Gerando...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`/api/instance/sip/${encodeURIComponent(instanceId)}/setup`, {
+                    method: 'POST',
+                    headers: getAdminHeaders(false)
+                });
+
+                const data = await res.json();
+                if (res.ok) {
+                    alert('Credenciais SIP geradas com sucesso!');
+                    loadSIPConfig();
+                } else {
+                    alert('Erro: ' + (data.error || 'Falha ao gerar credenciais'));
+                }
+            } catch (e) {
+                alert('Erro na requisição: ' + e.message);
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        function copyToClipboard(elementId) {
+            const text = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Copiado para a área de transferência!');
+            });
+        }
+
+        // Initialize SIP instances list
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSipInstances();
+        });
+    </script>
+</body>
+
+</html>

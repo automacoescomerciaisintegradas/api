@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  api-iau2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: api-iau2
+    restart: unless-stopped
+    ports:
+      - "4001:4001"
+    volumes:
+      - ./artifacts:/app/artifacts
+    env_file:
+      - .env
+    environment:
+      - PORT=4001
+      - DB_PATH=./artifacts/data.db
+      - SESSIONS_DB_PATH=./artifacts/sessions.db
+      - PUBLIC_URL=https://api.automacoescomerciais.com.br
+      - SITE_DIR=./web
+      - LEGACY_DIR=./public
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared
+    restart: unless-stopped
+    network_mode: host
+    extra_hosts:
+      - "chatwoot_chatwoot_app:127.0.0.1"
+    volumes:
+      - /etc/hosts:/etc/hosts:ro
+    command: tunnel --no-autoupdate run --token eyJhIjoiNjJlOGE5MGIyYjBhMTZiM2I4YzQwOTg5MjRkMWEyNzMiLCJ0IjoiODMxOWU5YzItMmU1MS00ZDMxLWE0NmItZmZlOTNkMzZiZjAzIiwicyI6IlptWXlPVGt6TXpFdE16WXhOQzAwTnpFeExUa3hNbVV0WlRBek1qSTBaV0ZqTnpaaCJ9

@@ -1,0 +1,29 @@
+# ── Segredos ───────────────────────────────────────────────────────────
+.env
+deploy/api-iau2.env
+credentials.json
+.openclaude-profile.json
+.openclaude.json
+
+# ── Banco de dados / estado ────────────────────────────────────────────
+artifacts/
+*.db
+*.db-shm
+*.db-wal
+
+# ── Binários / build ───────────────────────────────────────────────────
+bin/
+dist/
+api-iau2
+api-iau2.exe
+*.exe
+
+# ── Logs / temporários ─────────────────────────────────────────────────
+*.log
+tmp/
+*.bak
+*.bak.*
+
+# ── Dependências / tooling de IA ───────────────────────────────────────
+node_modules/
+.agents/

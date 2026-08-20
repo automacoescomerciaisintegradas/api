@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-W3L2B8B');</script>
+    <!-- End Google Tag Manager -->
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arquitetura API iau2</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+    <script defer src="/home.js"></script>
+</head>
+
+<body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W3L2B8B"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+
+    <div class="page-shell">
+        <header class="topbar">
+            <a class="brand" href="/">
+                <span class="brand-mark">iau2</span>
+                <span class="brand-text">Arquitetura</span>
+            </a>
+            <nav class="topnav">
+                <a href="/">Home</a>
+                <a href="/instancias.html">Instâncias</a>
+                <a href="/api/info">API Info</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="hero" data-reveal>
+                <div class="hero-copy">
+                    <div class="eyebrow">Arquitetura modular</div>
+                    <h1>Uma base organizada para migrar o legado sem perder visibilidade operacional.</h1>
+                    <p class="lead">
+                        A arquitetura da <strong>API iau2</strong> foi dividida para separar superfície HTTP, persistência local,
+                        compatibilidade com o backend antigo e evolução dos módulos novos sem reintroduzir o acoplamento do binário monolítico.
+                    </p>
+                    <div class="hero-pills">
+                        <span class="hero-pill">HTTP desacoplado</span>
+                        <span class="hero-pill">SQLite recuperado</span>
+                        <span class="hero-pill">migração incremental</span>
+                    </div>
+                </div>
+
+                <div class="hero-panel">
+                    <div class="terminal-card" data-terminal-card data-terminal-lines='internal/http => borda de entrada||internal/common/storage/sqlite => persistencia||internal/modules/instance => dominio de instancias||web/ => home e arquitetura||public-legacy/ => telas em migracao' data-reveal>
+                        <div class="terminal-bar">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <div class="terminal-stage">
+                            <div class="terminal-headline">architecture.map</div>
+                            <pre class="terminal-output" data-terminal-output aria-live="polite"></pre>
+                            <span class="terminal-cursor" aria-hidden="true"></span>
+                        </div>
+                    </div>
+                    <div class="ops-grid">
+                        <article class="ops-card" data-reveal>
+                            <span class="ops-label">Entrada</span>
+                            <strong>rotas HTTP e páginas públicas</strong>
+                            <small>home, docs, pairing, instâncias e endpoints de saúde</small>
+                        </article>
+                        <article class="ops-card" data-reveal>
+                            <span class="ops-label">Estado</span>
+                            <strong>storage local e compatibilidade</strong>
+                            <small>SQLite recuperado e ponte controlada com o legado</small>
+                        </article>
+                        <article class="ops-card" data-reveal>
+                            <span class="ops-label">Evolução</span>
+                            <strong>módulos reimplementáveis</strong>
+                            <small>instâncias hoje, mensagens e webhooks na próxima camada</small>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <section class="feature-section" data-reveal>
+                <div class="feature-section-head">
+                    <div class="eyebrow">Camadas principais</div>
+                    <h2>Como a base foi repartida para crescer sem confundir interface, estado e compatibilidade.</h2>
+                </div>
+
+                <div class="feature-grid">
+                    <article class="feature-card" data-reveal>
+                        <span class="feature-tag">HTTP</span>
+                        <h2>Borda de entrada</h2>
+                        <p>`internal/http` concentra roteamento, respostas públicas, páginas estáticas e pontos de saúde do serviço.</p>
+                    </article>
+                    <article class="feature-card" data-reveal>
+                        <span class="feature-tag">Storage</span>
+                        <h2>Persistência local</h2>
+                        <p>`internal/common/storage/sqlite` lê e atualiza os dados recuperados do ambiente anterior sem depender do container antigo.</p>
+                    </article>
+                    <article class="feature-card" data-reveal>
+                        <span class="feature-tag">Módulos</span>
+                        <h2>Lógica por domínio</h2>
+                        <p>`internal/modules/instance` concentra listagem, criação, estado, delete, logout e pareamento por telefone.</p>
+                    </article>
+                    <article class="feature-card" data-reveal>
+                        <span class="feature-tag">Compatibilidade</span>
+                        <h2>Ponte controlada</h2>
+                        <p>O cliente legado permite manter parte da operação viva enquanto os módulos novos ainda não cobrem tudo.</p>
+                    </article>
+                    <article class="feature-card" data-reveal>
+                        <span class="feature-tag">Frontend</span>
+                        <h2>Telas separadas</h2>
+                        <p>`web/` recebe a camada institucional nova e `public-legacy/` preserva as telas úteis em migração.</p>
+                    </article>
+                    <article class="feature-card" data-reveal>
+                        <span class="feature-tag">Artefatos</span>
+                        <h2>Base de recuperação</h2>
+                        <p>`artifacts/` mantém snapshots e insumos extraídos do serviço original para orientar a reimplementação.</p>
+                    </article>
+                </div>
+            </section>
+
+            <section class="preview-section has-bg-video" data-reveal>
+                <div class="feature-section-head">
+                    <div class="eyebrow">Visões rápidas</div>
+                    <h2>Três leituras da arquitetura para navegar entre HTTP, storage e compatibilidade.</h2>
+                    <p>Os painéis usam o mesmo comportamento expansível da home, só com foco na leitura da base técnica.</p>
+                </div>
+
+                <div class="preview-strip" data-preview-strip>
+                    <article class="preview-panel is-active" tabindex="0" data-preview-panel style="--panel-image: url('/assets/bg3.jpg');">
+                        <div class="preview-media sec-bg" aria-hidden="true"></div>
+                        <div class="preview-copy">
+                            <span class="preview-tag">HTTP</span>
+                            <h3>Interface e páginas</h3>
+                            <p>Rotas públicas, páginas estáticas e saúde da aplicação em um único ponto de entrada.</p>
+                        </div>
+                    </article>
+                    <article class="preview-panel" tabindex="0" data-preview-panel style="--panel-image: url('/assets/bg2-iau2-api.png');">
+                        <div class="preview-media sec-bg" aria-hidden="true"></div>
+                        <div class="preview-copy">
+                            <span class="preview-tag">Storage</span>
+                            <h3>Banco recuperado</h3>
+                            <p>SQLite e snapshots mantêm a leitura do estado enquanto a base nova ganha corpo.</p>
+                        </div>
+                    </article>
+                    <article class="preview-panel" tabindex="0" data-preview-panel style="--panel-image: url('/assets/bg.png');">
+                        <div class="preview-media sec-bg" aria-hidden="true"></div>
+                        <div class="preview-copy">
+                            <span class="preview-tag">Compat</span>
+                            <h3>Ponte com o legado</h3>
+                            <p>Os fluxos essenciais seguem atendidos até os módulos novos substituírem tudo.</p>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <section class="architecture-strip" data-reveal>
+                <div>
+                    <div class="eyebrow">Fluxo de evolução</div>
+                    <h2>Primeiro controlar instâncias, depois ampliar mensagens, eventos e automações.</h2>
+                </div>
+                <div class="architecture-copy">
+                    <p>
+                        A ordem foi intencional: começar por instâncias, estados e pareamento para ganhar controle operacional,
+                        depois avançar para mensagens, webhooks, CRM e integrações. Isso reduz risco e evita reescrever tudo sem observabilidade.
+                    </p>
+                </div>
+            </section>
+
+            <section class="testimonial-section" data-reveal>
+                <div class="feature-section-head">
+                    <div class="eyebrow">Próxima camada</div>
+                    <h2>O que entra depois da estrutura base estar estável.</h2>
+                    <p>Carrossel contínuo em CSS puro para lembrar o mapa de evolução sem mudar de página.</p>
+                </div>
+
+                <div class="testimonial-viewport">
+                    <div class="testimonial-track">
+                        <article class="testimonial-card">
+                            <span class="testimonial-tag">Instâncias</span>
+                            <h3>Primeiro ponto de controle</h3>
+                            <p>Listagem, pareamento, logout e delete já vivem na nova borda com apoio do legado.</p>
+                        </article>
+                        <article class="testimonial-card">
+                            <span class="testimonial-tag">Mensagens</span>
+                            <h3>Próximo domínio</h3>
+                            <p>Depois do controle da sessão, a superfície de envio entra por módulos específicos.</p>
+                        </article>
+                        <article class="testimonial-card">
+                            <span class="testimonial-tag">Eventos</span>
+                            <h3>Webhooks e integrações</h3>
+                            <p>A leitura de eventos e integrações fecha o ciclo operacional da plataforma.</p>
+                        </article>
+                        <article class="testimonial-card">
+                            <span class="testimonial-tag">Migração</span>
+                            <h3>Substituição gradual</h3>
+                            <p>O legado sai de cena quando a cobertura nova estiver estável, não antes.</p>
+                        </article>
+
+                        <article class="testimonial-card" aria-hidden="true">
+                            <span class="testimonial-tag">Instâncias</span>
+                            <h3>Primeiro ponto de controle</h3>
+                            <p>Listagem, pareamento, logout e delete já vivem na nova borda com apoio do legado.</p>
+                        </article>
+                        <article class="testimonial-card" aria-hidden="true">
+                            <span class="testimonial-tag">Mensagens</span>
+                            <h3>Próximo domínio</h3>
+                            <p>Depois do controle da sessão, a superfície de envio entra por módulos específicos.</p>
+                        </article>
+                        <article class="testimonial-card" aria-hidden="true">
+                            <span class="testimonial-tag">Eventos</span>
+                            <h3>Webhooks e integrações</h3>
+                            <p>A leitura de eventos e integrações fecha o ciclo operacional da plataforma.</p>
+                        </article>
+                        <article class="testimonial-card" aria-hidden="true">
+                            <span class="testimonial-tag">Migração</span>
+                            <h3>Substituição gradual</h3>
+                            <p>O legado sai de cena quando a cobertura nova estiver estável, não antes.</p>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <section class="compare-panel" data-reveal>
+                <div class="compare-head">
+                    <div class="eyebrow">Mapa técnico</div>
+                    <h2>Estado atual da base versus expansão prevista.</h2>
+                </div>
+                <div class="compare-grid">
+                    <article class="compare-card" data-reveal>
+                        <h3>Ativo agora</h3>
+                        <ul>
+                            <li>`internal/http`</li>
+                            <li>`internal/modules/instance`</li>
+                            <li>`internal/common/storage/sqlite`</li>
+                            <li>`web/`</li>
+                            <li>`public-legacy/`</li>
+                            <li>`artifacts/`</li>
+                        </ul>
+                    </article>
+                    <article class="compare-card" data-reveal>
+                        <h3>Próximos domínios</h3>
+                        <ul>
+                            <li>mensagens e mídia</li>
+                            <li>webhooks e eventos</li>
+                            <li>grupos e contatos</li>
+                            <li>auth e settings</li>
+                            <li>CRM e automações</li>
+                            <li>substituição gradual do legado</li>
+                        </ul>
+                    </article>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+
+</html>

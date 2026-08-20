@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-W3L2B8B');</script>
+    <!-- End Google Tag Manager -->
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manager - API iau2</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="/assets/css/design-system.css?v=2.0.0" rel="stylesheet">
+    
+    <script src="/assets/js/auth.js"></script>
+    
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-sans);
+        }
+
+        .manager-shell {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Sidebar - Light Premium style */
+        .manager-sidebar {
+            width: 260px;
+            min-width: 260px;
+            background: linear-gradient(180deg, var(--card-bg) 0%, #fbfdfc 100%);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow);
+            z-index: 10;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 24px;
+            text-decoration: none;
+            color: var(--text-color);
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: -0.02em;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-brand img {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 4px 14px var(--primary-glow);
+        }
+
+        .sidebar-brand:hover img {
+            transform: scale(1.04);
+        }
+
+        .sidebar-brand img {
+            transition: transform 0.2s ease;
+        }
+
+        /* Sidebar Menu Items */
+        .sidebar-menu {
+            flex: 1;
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            overflow-y: auto;
+        }
+
+        .sidebar-menu::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .sidebar-menu::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        .sidebar-menu .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: var(--text-secondary) !important;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 700;
+            border-radius: var(--radius-btn);
+            transition: all 0.22s ease;
+            border: 1px solid transparent;
+        }
+
+        .sidebar-menu .nav-item i {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-menu .nav-item:hover {
+            color: var(--primary-strong) !important;
+            background: rgba(37, 211, 102, 0.06);
+        }
+
+        .sidebar-menu .nav-item.active {
+            color: #ffffff !important;
+            background: linear-gradient(135deg, #25d366 0%, #059669 100%) !important;
+            box-shadow: 0 6px 18px rgba(37, 211, 102, 0.3);
+        }
+
+        .sidebar-menu .nav-item.active i {
+            color: #ffffff !important;
+        }
+
+        /* Sidebar section label */
+        .sidebar-section {
+            padding: 18px 18px 6px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--text-disabled);
+        }
+
+        /* Sidebar Footer / User Section */
+        .sidebar-footer {
+            padding: 18px 24px;
+            border-top: 1px solid var(--border-color);
+            background: var(--surface-alt);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-footer #user-name {
+            color: var(--text-color);
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sidebar-footer #user-name::before {
+            content: "";
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            box-shadow: 0 0 0 4px var(--primary-glow);
+        }
+
+        .logout-btn {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 700;
+            transition: color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .logout-btn:hover {
+            color: var(--error);
+        }
+
+        /* Main Workspace Content Area */
+        .manager-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            background: var(--bg-color);
+        }
+
+        .manager-content {
+            flex: 1;
+            position: relative;
+        }
+
+        #content-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: transparent;
+        }
+
+        /* Loading Indicator */
+        .loading-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(248, 250, 252, 0.8);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .spinner {
+            width: 46px;
+            height: 46px;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--primary-color);
+            border-right-color: rgba(37, 211, 102, 0.35);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .loading-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W3L2B8B"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+
+    <div class="manager-shell">
+        <aside class="manager-sidebar">
+            <a href="/" class="sidebar-brand">
+                <img src="/assets/logo.jpg" alt="Logo" loading="lazy">
+                <span>API iau2 Manager</span>
+            </a>
+
+            <nav class="sidebar-menu">
+                <div class="sidebar-section">Menu</div>
+                <a href="/dashboard" class="nav-item active" onclick="loadPage(event, '/dashboard')">
+                    <i class="fas fa-chart-line"></i> Dashboard
+                </a>
+                <a href="/containers" class="nav-item" onclick="loadPage(event, '/containers')">
+                    <i class="fas fa-box"></i> Instâncias
+                </a>
+                <a href="/disparador" class="nav-item" onclick="loadPage(event, '/disparador')">
+                    <i class="fas fa-paper-plane"></i> Disparador
+                </a>
+                <a href="/groups" class="nav-item" onclick="loadPage(event, '/groups')">
+                    <i class="fas fa-users"></i> Grupos
+                </a>
+                <a href="/channels" class="nav-item" onclick="loadPage(event, '/channels')">
+                    <i class="fas fa-bullhorn"></i> Canais
+                </a>
+                <a href="/crm" class="nav-item" onclick="loadPage(event, '/crm')">
+                    <i class="fas fa-handshake"></i> CRM
+                </a>
+                <a href="/sistema" class="nav-item" onclick="loadPage(event, '/sistema')">
+                    <i class="fas fa-cog"></i> Sistema
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span id="user-name">Admin</span>
+                <a href="#" onclick="logout(); return false;" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Sair
+                </a>
+            </div>
+        </aside>
+
+        <main class="manager-main">
+            <div class="manager-content">
+                <div id="loading" class="loading-overlay">
+                    <div class="spinner"></div>
+                </div>
+                <iframe id="content-frame" name="content-frame" src="/dashboard?mode=iframe"></iframe>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function injectIframeStyles(frame) {
+            try {
+                const doc = frame.contentDocument || frame.contentWindow.document;
+                if (!doc) return;
+                
+                if (doc.getElementById('manager-iframe-injected-styles')) return;
+
+                const style = doc.createElement('style');
+                style.id = 'manager-iframe-injected-styles';
+                style.innerHTML = `
+                    /* Hide sidebar, headers, footer and toggles inside the iframe */
+                    #sidebar-wrapper, 
+                    .sidebar-wrapper, 
+                    #menu-toggle, 
+                    header.w-full,
+                    .navbar-custom,
+                    nav.navbar,
+                    nav.navbar-custom,
+                    footer,
+                    .footer {
+                        display: none !important;
+                    }
+                    
+                    body {
+                        padding: 0 !important;
+                        margin: 0 !important;
+                        max-width: 100% !important;
+                    }
+                    
+                    /* Force Light backgrounds on child documents for unified feel */
+                    body, html {
+                        background-color: var(--bg-color) !important;
+                        background-image: var(--bg-gradient) !important;
+                        background-attachment: fixed !important;
+                        color: var(--text-color) !important;
+                    }
+                    
+                    /* Theme adjustment for cards, boxes, and headings */
+                    .card, .modal-content {
+                        background: var(--card-bg) !important;
+                        border: 1px solid var(--border-color) !important;
+                        color: var(--text-color) !important;
+                        box-shadow: var(--shadow) !important;
+                    }
+                    
+                    .card-header, .modal-header {
+                        background: var(--surface-alt) !important;
+                        border-bottom: 1px solid var(--border-color) !important;
+                        color: var(--text-color) !important;
+                    }
+                    
+                    .card-footer, .modal-footer {
+                        background: var(--surface-alt) !important;
+                        border-top: 1px solid var(--border-color) !important;
+                    }
+
+                    .text-dark {
+                        color: var(--text-color) !important;
+                    }
+                    
+                    .text-muted {
+                        color: var(--text-secondary) !important;
+                    }
+                    
+                    h1, h2, h3, h4, h5, h6, strong {
+                        color: var(--text-color) !important;
+                    }
+
+                    /* Theme form controls */
+                    .form-control, .form-select, input, select, textarea {
+                        background-color: var(--surface-alt) !important;
+                        border: 1px solid var(--border-color) !important;
+                        color: var(--text-color) !important;
+                    }
+                    
+                    .form-control:focus, .form-select:focus, input:focus, select:focus, textarea:focus {
+                        border-color: var(--primary-color) !important;
+                        box-shadow: 0 0 0 4px rgba(37, 211, 102, 0.12) !important;
+                        background-color: var(--card-bg) !important;
+                        color: var(--text-color) !important;
+                    }
+
+                    .btn-outline-secondary {
+                        color: var(--text-color) !important;
+                        border-color: var(--border-color) !important;
+                    }
+                    
+                    .btn-outline-secondary:hover {
+                        background: rgba(37, 211, 102, 0.08) !important;
+                        border-color: var(--primary-color) !important;
+                        color: var(--primary-color) !important;
+                    }
+
+                    /* Customize tables */
+                    .table {
+                        color: var(--text-color) !important;
+                    }
+
+                    .table th, .table td {
+                        border-color: var(--border-color) !important;
+                        background-color: transparent !important;
+                    }
+
+                    .table-striped tbody tr:nth-of-type(odd) {
+                        background-color: var(--surface-alt) !important;
+                    }
+                `;
+                doc.head.appendChild(style);
+                doc.body.classList.add('in-iframe');
+            } catch (e) {
+                console.error("Failed to inject styles into iframe:", e);
+            }
+        }
+
+        function handleFrameLoad() {
+            const frame = document.getElementById('content-frame');
+            const loading = document.getElementById('loading');
+            loading.classList.remove('active');
+            injectIframeStyles(frame);
+
+            // Sincroniza a aba ativa no menu de navegação do Gerenciador
+            try {
+                const currentPath = frame.contentWindow.location.pathname;
+                if (currentPath) {
+                    let cleanPath = currentPath.replace(/\.html$/, '').replace(/^\/+|\/+$/g, '');
+                    
+                    // Mapeamento de rotas equivalentes
+                    if (cleanPath === 'index' || cleanPath === '') {
+                        cleanPath = 'dashboard';
+                    } else if (cleanPath === 'instancias' || cleanPath === 'containers') {
+                        cleanPath = 'containers';
+                    } else if (cleanPath === 'connections' || cleanPath === 'image') {
+                        cleanPath = 'connections';
+                    } else if (cleanPath === 'settings' || cleanPath === 'sistema') {
+                        cleanPath = 'sistema';
+                    }
+
+                    document.querySelectorAll('.nav-item').forEach(item => {
+                        const itemUrl = item.getAttribute('href');
+                        if (itemUrl) {
+                            const cleanItemUrl = itemUrl.replace(/\.html$/, '').replace(/^\/+|\/+$/g, '');
+                            if (cleanPath === cleanItemUrl) {
+                                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                                item.classList.add('active');
+                            }
+                        }
+                    });
+                }
+            } catch (e) {
+                console.warn("Não foi possível sincronizar a aba ativa:", e);
+            }
+        }
+
+        function loadPage(event, url) {
+            event.preventDefault();
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            const frame = document.getElementById('content-frame');
+            const loading = document.getElementById('loading');
+            loading.classList.add('active');
+            const finalUrl = url + (url.includes('?') ? '&' : '?') + 'mode=iframe';
+            frame.src = finalUrl;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const frame = document.getElementById('content-frame');
+            if (frame) {
+                frame.addEventListener('load', handleFrameLoad);
+            }
+        });
+
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disparador Pro - IAU2 API</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="/assets/css/style.css" rel="stylesheet">
+
+    <link href="/assets/css/design-system.css?v=2.0.0" rel="stylesheet">
+</head>
+
+<body>
+    <div class="responsive-container">
+            <div class="row g-4">
+                <!-- Config Section -->
+                <div class="col-12 col-xxl-7">
+                    <div class="card dispatch-card shadow-sm border-0 mb-4">
+                        <h5 class="fw-bold section-title d-flex align-items-center">
+                            <span
+                                class="bg-primary bg-opacity-10 text-primary rounded-circle w-32 h-32 d-flex align-items-center justify-content-center me-2"
+                                style="width:32px; height:32px;">1</span>
+                            Configurar Conteúdo
+                        </h5>
+
+                        <div class="d-flex content-tabs flex-wrap">
+                            <button class="tab-button active" id="tab-text" onclick="setTab('text')">💬
+                                Texto</button>
+                            <button class="tab-button" id="tab-audio" onclick="setTab('audio')">🎤 Áudio
+                                (PTT)</button>
+                            <button class="tab-button" id="tab-media" onclick="setTab('media')">📷 Mídia</button>
+                            <button class="tab-button" id="tab-video" onclick="setTab('video')">🎥 Vídeo</button>
+                        </div>
+
+                        <div id="content-sections">
+                            <!-- TEXT SECTION -->
+                            <div id="section-text">
+                                <label class="form-label small fw-bold text-uppercase opacity-75">Sua
+                                    Mensagem</label>
+                                <textarea id="message-content" class="form-control" rows="8"
+                                    placeholder="Digite aqui sua mensagem... Use *negrito*, _itálico_ e emojis."></textarea>
+                            </div>
+
+                            <!-- AUDIO SECTION -->
+                            <div id="section-audio" style="display: none;">
+                                <div class="text-center py-5 border rounded-3 bg-light bg-opacity-50 mb-4">
+                                    <div class="d-flex flex-column align-items-center">
+                                        <button id="btn-record" class="mb-3" onclick="toggleRecording()">
+                                            <i class="fas fa-microphone" id="record-icon"></i>
+                                        </button>
+                                        <div id="record-timer" class="fw-bold text-danger h4 mb-2"
+                                            style="display: none;">00:00</div>
+                                        <div id="record-status" class="small fw-bold opacity-75">CLIQUE PARA GRAVAR
+                                            VOZ</div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">OU SELECIONE UM ARQUIVO</label>
+                                    <input type="file" id="audio-file" class="form-control" accept="audio/*"
+                                        onchange="previewAudio(this)">
+                                </div>
+                                <div id="audio-preview-container" class="preview-box p-3 border rounded mb-3 bg-light"
+                                    style="display: none;">
+                                    <audio id="audio-preview" controls class="w-100"></audio>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">OU INSIRA UMA URL</label>
+                                    <input type="text" id="audio-url" class="form-control" placeholder="https://..."
+                                        oninput="toggleAudioSource()">
+                                </div>
+                            </div>
+
+                            <!-- MEDIA SECTION -->
+                            <div id="section-media" style="display: none;">
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">ARQUIVO DE MÍDIA</label>
+                                    <input type="file" id="media-file" class="form-control mb-3"
+                                        onchange="previewMedia(this)">
+                                    <div id="media-preview-container" class="preview-box p-3 border rounded text-center"
+                                        style="display: none;">
+                                        <div id="media-preview-content"></div>
+                                    </div>
+                                </div>
+                                <label class="form-label small fw-bold">LEGENDA</label>
+                                <input type="text" id="media-caption" class="form-control mb-3"
+                                    placeholder="Sua legenda aqui...">
+                                <label class="form-label small fw-bold">OU URL DA MÍDIA</label>
+                                <input type="text" id="media-url" class="form-control" placeholder="https://..."
+                                    oninput="toggleMediaSource()">
+                            </div>
+
+                            <!-- VIDEO SECTION -->
+                            <div id="section-video" style="display: none;">
+                                <div class="text-center py-5 border rounded-3 bg-light bg-opacity-50 mb-3">
+                                    <i class="fas fa-camera fa-3x text-primary opacity-25 mb-3"></i>
+                                    <h6 class="fw-bold">Gravação Ao Vivo</h6>
+                                    <button class="btn btn-primary px-4 shadow-sm" onclick="openVideoModal()">
+                                        <i class="fas fa-video me-2"></i>Abrir Gravador
+                                    </button>
+                                </div>
+                                <div id="video-result-container" class="p-3 border rounded mb-3" style="display: none;">
+                                    <video id="video-playback" controls class="w-100 rounded mb-2"></video>
+                                    <button class="btn btn-sm btn-outline-danger w-100"
+                                        onclick="clearVideoRecording()">Limpar Gravação</button>
+                                </div>
+                                <label class="form-label small fw-bold">LEGENDA DO VÍDEO</label>
+                                <input type="text" id="video-caption" class="form-control mb-3"
+                                    placeholder="Sua legenda aqui...">
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-4 border-top">
+                            <label class="form-label small fw-bold">INTERVALO ENTRE ENVIOS (SEGUNDOS)</label>
+                            <div class="delay-row">
+                                <input type="number" id="delay-seconds" class="form-control delay-input" value="8" min="3" max="1800" step="1">
+                                <span class="text-muted small"><i class="fas fa-info-circle me-1"></i> Mínimo 3s, máximo 1800s (30min). Recomendado: 8s para volume baixo, 60-300s (1-5min) para 1k+ contatos, 600-1800s (10-30min) para 5k+ contatos. Espaçar mais reduz risco de bloqueio do número.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card dispatch-card shadow-sm border-0">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h5 class="fw-bold mb-0 d-flex align-items-center">
+                                <span
+                                    class="bg-primary bg-opacity-10 text-primary rounded-circle w-32 h-32 d-flex align-items-center justify-content-center me-2"
+                                    style="width:32px; height:32px;">2</span>
+                                Destinatários
+                            </h5>
+                            <div class="btn-group">
+                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                                    data-bs-toggle="dropdown">Importar</button>
+                                <ul class="dropdown-menu shadow border-0">
+                                    <li><a class="dropdown-item" href="#"
+                                            onclick="document.getElementById('file-upload').click()"><i
+                                                class="fas fa-file-excel me-2"></i> Excel / CSV</a></li>
+                                    <li><a class="dropdown-item" href="#" onclick="openGroupSelector()"><i
+                                                class="fas fa-users me-2"></i> Meus Grupos</a></li>
+                                    <li>
+                                        <hr class="dropdown-divider">
+                                    </li>
+                                    <li><a class="dropdown-item text-danger" href="#" onclick="cleanList()"><i
+                                                class="fas fa-trash me-2"></i> Limpar Lista</a></li>
+                                </ul>
+                                <input type="file" id="file-upload" class="d-none" accept=".xlsx,.xls,.csv,.txt"
+                                    onchange="handleFileUpload(this)">
+                            </div>
+                        </div>
+
+                        <textarea id="target-list" class="form-control" rows="8"
+                            placeholder="5511999999999 (um por linha)"></textarea>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <span id="target-count"
+                                class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill">0
+                                destinatários</span>
+                            <div class="text-muted small">Suporta JIDs (@g.us, @s.whatsapp.net, @lid) e números BR.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status Column -->
+                <div class="col-12 col-xxl-5">
+                    <div class="card dispatch-card shadow-sm border-0 mb-4 h-100 d-flex flex-column">
+                        <h5 class="fw-bold section-title d-flex align-items-center">
+                            <span
+                                class="bg-primary bg-opacity-10 text-primary rounded-circle w-32 h-32 d-flex align-items-center justify-content-center me-2"
+                                style="width:32px; height:32px;">3</span>
+                            Painel de Controle
+                        </h5>
+
+                        <div class="status-actions">
+                            <div class="d-flex justify-content-between align-items-end mb-2">
+                                <span class="small fw-bold text-uppercase opacity-75">Progresso</span>
+                                <span id="progress-text" class="fw-bold h4 mb-0 text-primary">0/0</span>
+                            </div>
+                            <div class="progress-bar-custom mb-2">
+                                <div id="progress-bar" class="progress-fill"></div>
+                            </div>
+                            <div id="status-text" class="text-center small fw-medium text-muted">Aguardando
+                                início...</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <button id="btn-start" class="btn btn-primary btn-lg w-100 py-3 fw-bold shadow"
+                                onclick="startDispatch()">
+                                <i class="fas fa-paper-plane me-2"></i> INICIAR DISPARO
+                            </button>
+                            <button id="btn-stop" class="btn btn-danger btn-lg w-100 py-3 fw-bold shadow"
+                                style="display: none;" onclick="stopDispatch()">
+                                <i class="fas fa-stop me-2"></i> PARAR AGORA
+                            </button>
+                        </div>
+
+                        <div class="flex-grow-1 overflow-hidden d-flex flex-column">
+                            <label class="form-label small fw-bold opacity-75">LOG DE ATIVIDADES</label>
+                            <div class="log-console flex-grow-1" id="log-console">
+                                <div class="log-info">[Sistema] Aguardando configuração do disparo...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instagram OSINT Section -->
+            <div class="row g-4 mt-2">
+                <div class="col-12">
+                    <div class="card dispatch-card shadow-sm border-0">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h5 class="fw-bold mb-0 d-flex align-items-center">
+                                <span
+                                    class="bg-warning bg-opacity-10 text-warning rounded-circle d-flex align-items-center justify-content-center me-2"
+                                    style="width:32px; height:32px;"><i class="fab fa-instagram"></i></span>
+                                Investigação Instagram (OSINT)
+                            </h5>
+                            <div class="btn-group">
+                                <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
+                                    data-bs-target="#searchIgModal"><i class="fas fa-search me-1"></i> Buscar
+                                    IDs</button>
+                                <button class="btn btn-sm btn-outline-success" onclick="exportOsint('csv')"
+                                    id="btn-export-csv" disabled><i class="fas fa-file-csv me-1"></i> CSV</button>
+                                <button class="btn btn-sm btn-outline-success" onclick="exportOsint('excel')"
+                                    id="btn-export-excel" disabled><i class="fas fa-file-excel me-1"></i> Excel</button>
+                            </div>
+                        </div>
+
+                        <div class="row g-4">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold">SEU SESSION ID <i
+                                            class="fas fa-info-circle text-muted ms-1"
+                                            title="Sua chave de acesso"></i></label>
+                                    <div class="input-group">
+                                        <input type="password" id="ig-session-id" class="form-control"
+                                            placeholder="Cole seu sessionid aqui...">
+                                        <button class="btn btn-outline-secondary" type="button"
+                                            onclick="togglePasswordVisible('ig-session-id')"><i
+                                                class="fas fa-eye"></i></button>
+                                        <button class="btn btn-primary" type="button" data-bs-toggle="modal"
+                                            data-bs-target="#tutorialModal">
+                                            <i class="fas fa-question text-white"></i>
+                                        </button>
+                                    </div>
+                                    <div class="form-text small"><a href="#" data-bs-toggle="modal"
+                                            data-bs-target="#tutorialModal" class="text-decoration-none fw-bold">Não
+                                            sabe o que é isso? Clique aqui.</a></div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <label class="form-label small fw-bold mb-0">LISTA DE IDs / USERNAMES</label>
+                                        <div class="dropdown">
+                                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                                                type="button" data-bs-toggle="dropdown">
+                                                <i class="fas fa-upload me-1"></i> Importar
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li><a class="dropdown-item" href="#"
+                                                        onclick="document.getElementById('ig-file-upload').click()"><i
+                                                            class="fas fa-file-excel me-2"></i> Excel / CSV / TXT</a>
+                                                </li>
+                                            </ul>
+                                            <input type="file" id="ig-file-upload" class="d-none"
+                                                accept=".xlsx,.xls,.csv,.txt" onchange="handleIgFileUpload(this)">
+                                        </div>
+                                    </div>
+                                    <textarea id="ig-input-list" class="form-control" rows="8"
+                                        placeholder="719586564&#10;61707223925&#10;username_exemplo&#10;@usuario"></textarea>
+                                    <div class="d-flex justify-content-between mt-1">
+                                        <small id="ig-count" class="text-muted">0 itens</small>
+                                        <button class="btn btn-sm btn-primary fw-bold" id="btn-ig-start"
+                                            onclick="startOsint()">
+                                            <i class="fas fa-search me-1"></i> INVESTIGAR
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div id="ig-progress-container" class="mt-3" style="display:none;">
+                                    <label class="small fw-bold mb-1">Progresso</label>
+                                    <div class="progress" style="height: 10px;">
+                                        <div id="ig-progress-bar" class="progress-bar bg-warning" style="width: 0%">
+                                        </div>
+                                    </div>
+                                    <div class="text-center small mt-1 text-muted" id="ig-status-text">0/0</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-8">
+                                <label class="form-label small fw-bold">RESULTADOS</label>
+                                <div class="table-responsive border rounded"
+                                    style="max-height: 400px; overflow-y: auto;">
+                                    <table class="table table-sm table-hover mb-0" style="font-size: 0.85rem;">
+                                        <thead class="table-light sticky-top">
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>User</th>
+                                                <th>Nome</th>
+                                                <th>Whatsapp/Tel</th>
+                                                <th>Email</th>
+                                                <th>Seguidores</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="ig-results-body">
+                                            <!-- items -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- Modal: Group Selector -->
+    <div class="modal fade" id="groupModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Selecionar Meus Grupos</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="group-list-container" class="list-group list-group-flush overflow-auto"
+                        style="max-height: 400px;">
+                        <div class="text-center py-5">
+                            <div class="spinner-border text-primary" role="status"></div>
+                            <p class="mt-2 text-muted">Carregando seus grupos...</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button class="btn btn-light px-4" data-bs-dismiss="modal">Cancelar</button>
+                    <button class="btn btn-primary px-4 fw-bold" onclick="addSelectedGroups()">Adicionar
+                        Selecionados</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Instagram Search -->
+    <div class="modal fade" id="searchIgModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">🔍 Buscar IDs Válidos</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="input-group mb-3">
+                        <input type="text" id="ig-search-query" class="form-control"
+                            placeholder="Digite nome, username ou palavra-chave...">
+                        <button class="btn btn-primary" onclick="searchIgUsers()">Buscar</button>
+                    </div>
+
+                    <div class="table-responsive border rounded" style="max-height: 400px; overflow-y: auto;">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light sticky-top">
+                                <tr>
+                                    <th>Perfil</th>
+                                    <th>Username</th>
+                                    <th>ID</th>
+                                    <th>Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ig-search-results">
+                                <!-- results -->
+                                <tr id="ig-search-placeholder">
+                                    <td colspan="4" class="text-center text-muted py-5">Faça uma busca para encontrar
+                                        IDs válidos.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button class="btn btn-light px-4" data-bs-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Tutorial Session ID -->
+    <div class="modal fade" id="tutorialModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+                <div class="modal-header border-0 bg-primary text-white" style="border-radius: 20px 20px 0 0;">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-key me-2"></i>Como pegar o Session ID?</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="text-muted mb-4">O <b>Session ID</b> é a chave que autoriza a ferramenta a realizar buscas
+                        em seu nome. Sem ele, o Instagram bloqueia o acesso.</p>
+
+                    <div class="d-flex align-items-start mb-3">
+                        <span class="badge bg-primary rounded-circle p-2 me-3"
+                            style="width:30px;height:30px;display:flex;align-items:center;justify-content:center;">1</span>
+                        <div>
+                            <strong>Abra o Instagram Web</strong><br>
+                            Acesse <a href="https://instagram.com" target="_blank">instagram.com</a> no seu computador
+                            (Chrome/Edge) e faça login.
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start mb-3">
+                        <span class="badge bg-primary rounded-circle p-2 me-3"
+                            style="width:30px;height:30px;display:flex;align-items:center;justify-content:center;">2</span>
+                        <div>
+                            <strong>Abra o Inspecionar Elemento</strong><br>
+                            Aperte a tecla <kbd>F12</kbd> do seu teclado ou clique com botão direito na página e vá em
+                            "Inspecionar".
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start mb-3">
+                        <span class="badge bg-primary rounded-circle p-2 me-3"
+                            style="width:30px;height:30px;display:flex;align-items:center;justify-content:center;">3</span>
+                        <div>
+                            <strong>Localize o Cookie</strong><br>
+                            Na janela que abriu, vá na aba <b>Application</b> (ou Aplicativo).<br>
+                            No menu esquerdo: <b>Cookies</b> > <b>https://www.instagram.com</b>.
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start mb-3">
+                        <span class="badge bg-primary rounded-circle p-2 me-3"
+                            style="width:30px;height:30px;display:flex;align-items:center;justify-content:center;">4</span>
+                        <div>
+                            <strong>Copie o valor</strong><br>
+                            Procure na lista o nome <code>sessionid</code>. Copie todo o código que está na coluna
+                            "Value" (Valor).
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning small mt-3">
+                        <i class="fas fa-exclamation-triangle me-1"></i> <b>Atenção:</b> Nunca compartilhe seu Session
+                        ID com estranhos. Ele dá acesso à sua conta. Esta ferramenta roda localmente no seu PC, então é
+                        seguro.
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button class="btn btn-primary w-100 fw-bold" data-bs-dismiss="modal">Entendi, vou pegar!</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video Recorder Modal -->
+    <dialog id="video-recorder-modal">
+        <div class="p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold mb-0">🎥 Gravador Instantâneo</h5>
+                <button class="btn-close" onclick="closeVideoModal()"></button>
+            </div>
+
+            <div class="video-capture-container mb-4">
+                <video id="video-preview-live" autoplay muted></video>
+                <div class="video-controls">
+                    <button id="btn-record-video" onclick="toggleVideoRecording()">
+                        <div class="inner-circle"></div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <p class="small text-muted mb-4">O vídeo será gravado no formato compatível para WhatsApp.</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <button class="btn btn-light px-4" onclick="closeVideoModal()">Cancelar</button>
+                    <button class="btn btn-primary px-4 fw-bold" onclick="closeVideoModal()">Confirmar Vídeo</button>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <script src="/assets/js/check_access.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <script>
+        // Theme Toggle
+        const toggleSwitch = document.querySelector('#darkModeSwitch');
+        const body = document.body;
+        const wrapper = document.getElementById("wrapper");
+
+        if (localStorage.getItem('theme') === 'dark') {
+            body.setAttribute('data-theme', 'dark');
+            toggleSwitch.checked = true;
+        }
+
+        function toggleTheme() {
+            const theme = body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            body.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            toggleSwitch.checked = (theme === 'dark');
+        }
+
+        document.getElementById("menu-toggle").onclick = () => wrapper.classList.toggle("sb-sidenav-toggled");
+
+        // Active Link
+        const currentPath = window.location.pathname;
+        document.querySelectorAll('.list-group-item').forEach(link => {
+            if (link.getAttribute('href') === currentPath) link.classList.add('active');
+        });
+    </script>
+
+    <!-- Original business logic -->
+    <script src="/assets/js/disparador.js"></script>
+
+    <script>
+        function getAdminHeaders() {
+            const token = localStorage.getItem('authToken');
+            return {
+                'Authorization': `Bearer ${token || ''}`,
+                'x-admin-password': 'iau2-api-admin'
+            };
+        }
+
+        function togglePasswordVisible(id) {
+            const el = document.getElementById(id);
+            el.type = el.type === 'password' ? 'text' : 'password';
+        }
+
+        document.getElementById('ig-input-list').addEventListener('input', function () {
+            const lines = this.value.split('\n').filter(l => l.trim());
+            document.getElementById('ig-count').innerText = lines.length + ' itens';
+        });
+
+        let osintResults = [];
+
+        function normalizeIgInputTarget(input) {
+            if (!input) return '';
+            let raw = String(input)
+                .replace(/[\u200B-\u200D\uFEFF]/g, '')
+                .trim();
+            if (!raw) return '';
+
+            raw = raw.replace(/^['"`]+|['"`]+$/g, '').trim();
+
+            const storiesMatch = raw.match(/instagram\.com\/stories\/([A-Za-z0-9._]+)(?:\/|$)/i);
+            if (storiesMatch && storiesMatch[1]) return storiesMatch[1];
+
+            const profileMatch = raw.match(/instagram\.com\/([A-Za-z0-9._]+)(?:\/|$)/i);
+            if (profileMatch && profileMatch[1]) {
+                const reserved = ['stories', 'p', 'reel', 'reels', 'explore', 'accounts', 'direct', 'tv'];
+                const value = profileMatch[1];
+                if (!reserved.includes(value.toLowerCase())) return value;
+            }
+
+            return raw;
+        }
+
+        async function startOsint() {
+            const sessionId = document.getElementById('ig-session-id').value.trim();
+            const input = document.getElementById('ig-input-list').value;
+            const targets = input
+                .split('\n')
+                .map(l => normalizeIgInputTarget(l))
+                .filter(l => l);
+
+            if (!sessionId) return alert('Informe o Session ID');
+            if (targets.length === 0) return alert('Informe os IDs ou Usernames');
+
+            document.getElementById('btn-ig-start').disabled = true;
+            document.getElementById('ig-progress-container').style.display = 'block';
+            document.getElementById('ig-results-body').innerHTML = '';
+            osintResults = [];
+
+            const total = targets.length;
+            let success = 0;
+
+            for (let i = 0; i < total; i++) {
+                const target = targets[i];
+                updateIgProgress(i, total, `Investigando: ${target}...`);
+
+                try {
+                    // Add delay to avoid aggressive rate limiting
+                    if (i > 0) await new Promise(r => setTimeout(r, 2000));
+
+                    const res = await fetch('/api/instagram/investigate', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            ...getAdminHeaders()
+                        },
+                        body: JSON.stringify({ target, sessionId })
+                    });
+
+                    const raw = await res.text();
+                    let json = null;
+                    try {
+                        json = JSON.parse(raw);
+                    } catch (parseError) {
+                        const fallback = raw ? raw.slice(0, 220) : 'Resposta vazia';
+                        throw new Error(`Resposta inválida do servidor (${res.status}): ${fallback}`);
+                    }
+
+                    if (json.success) {
+                        addIgRow(json.data);
+                        osintResults.push(json.data);
+                        success++;
+                    } else {
+                        addIgErrorRow(target, json.error);
+                    }
+
+                } catch (e) {
+                    addIgErrorRow(target, e.message);
+                }
+            }
+
+            updateIgProgress(total, total, 'Concluído!');
+            document.getElementById('btn-ig-start').disabled = false;
+            if (osintResults.length > 0) {
+                document.getElementById('btn-export-csv').disabled = false;
+                document.getElementById('btn-export-excel').disabled = false;
+            }
+        }
+
+        function updateIgProgress(current, total, text) {
+            const pct = Math.round((current / total) * 100);
+            document.getElementById('ig-progress-bar').style.width = pct + '%';
+            document.getElementById('ig-status-text').innerText = `${current}/${total} - ${text}`;
+        }
+
+        function addIgRow(data) {
+            const tbody = document.getElementById('ig-results-body');
+            const tr = document.createElement('tr');
+
+            // Extract best phone/email
+            const phone = data.public_phone_number || data.contact_phone_number || data.obfuscated_phone || '-';
+            const email = data.public_email || data.obfuscated_email || '-';
+            const wpp = data.is_whatsapp_linked ? '<span class="badge bg-success">Sim</span>' : '<span class="badge bg-secondary">Não</span>';
+
+            tr.innerHTML = `
+                <td>${data.id}</td>
+                <td><a href="https://instagram.com/${data.username}" target="_blank" class="text-decoration-none fw-bold" style="color:var(--text-primary)">${data.username}</a></td>
+                <td>${data.full_name || ''}</td>
+                <td>
+                    <div class="fw-bold">${phone}</div>
+                    <small>${wpp}</small>
+                </td>
+                <td>${email}</td>
+                <td>${(data.follower_count || 0).toLocaleString()}</td>
+                <td><span class="text-success"><i class="fas fa-check"></i></span></td>
+            `;
+            tbody.insertBefore(tr, tbody.firstChild);
+        }
+
+        function addIgErrorRow(target, error) {
+            const tbody = document.getElementById('ig-results-body');
+            const tr = document.createElement('tr');
+            tr.className = 'table-danger';
+            tr.innerHTML = `
+                <td>${target}</td>
+                <td colspan="5" class="small text-danger">${error}</td>
+                <td><span class="text-danger"><i class="fas fa-times"></i></span></td>
+            `;
+            tbody.insertBefore(tr, tbody.firstChild);
+        }
+
+        function exportOsint(type) {
+            if (osintResults.length === 0) return alert('Sem dados para exportar');
+
+            const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+            const filename = `instagram_osint_${timestamp}`;
+            const headers = [
+                'id',
+                'username',
+                'full_name',
+                'public_email',
+                'bio_email',
+                'obfuscated_email',
+                'public_phone_number',
+                'contact_phone_number',
+                'bio_phone',
+                'obfuscated_phone',
+                'is_whatsapp_linked',
+                'follower_count',
+                'is_private',
+                'status_reason'
+            ];
+
+            const exportRows = osintResults.map((row) => {
+                const hasPublicEmail = !!(row.public_email || row.bio_email || row.obfuscated_email);
+                const hasPublicPhone = !!(row.public_phone_number || row.contact_phone_number || row.bio_phone || row.obfuscated_phone);
+                const hasAnyContact = hasPublicEmail || hasPublicPhone;
+
+                let statusReason = 'perfil_sem_contato_publico';
+                if (row.is_whatsapp_linked) {
+                    statusReason = 'whatsapp_vinculado_detectado';
+                } else if (hasAnyContact) {
+                    statusReason = 'contato_publico_detectado';
+                } else if (row.is_private) {
+                    statusReason = 'perfil_privado_sem_contato_publico';
+                }
+
+                return {
+                    id: row.id || '',
+                    username: row.username || '',
+                    full_name: row.full_name || '',
+                    public_email: row.public_email || '',
+                    bio_email: row.bio_email || '',
+                    obfuscated_email: row.obfuscated_email || '',
+                    public_phone_number: row.public_phone_number || '',
+                    contact_phone_number: row.contact_phone_number || '',
+                    bio_phone: row.bio_phone || '',
+                    obfuscated_phone: row.obfuscated_phone || '',
+                    is_whatsapp_linked: row.is_whatsapp_linked ? 'TRUE' : 'FALSE',
+                    follower_count: row.follower_count || 0,
+                    is_private: row.is_private ? 'TRUE' : 'FALSE',
+                    status_reason: statusReason
+                };
+            });
+
+            const ws = XLSX.utils.json_to_sheet(exportRows, { header: headers });
+
+            if (type === 'excel') {
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "Resultados");
+                XLSX.writeFile(wb, filename + '.xlsx');
+            } else {
+                const csv = XLSX.utils.sheet_to_csv(ws);
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement("a");
+                if (link.download !== undefined) {
+                    const url = URL.createObjectURL(blob);
+                    link.setAttribute("href", url);
+                    link.setAttribute("download", filename + '.csv');
+                    link.style.visibility = 'hidden';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                }
+            }
+        }
+
+        async function searchIgUsers() {
+            const rawQuery = document.getElementById('ig-search-query').value.trim();
+            const sessionId = document.getElementById('ig-session-id').value.trim();
+            const query = rawQuery.replace(/^@+/, '');
+
+            if (!query) return alert('Digite algo para buscar');
+            if (!sessionId) return alert('Insira o Session ID na tela principal antes de buscar.');
+
+            const tbody = document.getElementById('ig-search-results');
+            tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4"><div class="spinner-border text-primary"></div></td></tr>';
+
+            try {
+                const res = await fetch('/api/instagram/search', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...getAdminHeaders()
+                    },
+                    body: JSON.stringify({ query, sessionId })
+                });
+
+                const raw = await res.text();
+                let json = null;
+                try {
+                    json = JSON.parse(raw);
+                } catch (parseError) {
+                    const fallback = raw ? raw.slice(0, 220) : 'Resposta vazia';
+                    throw new Error(`Resposta inválida do servidor (${res.status}): ${fallback}`);
+                }
+
+                if (json.success) {
+                    tbody.innerHTML = '';
+                    if (json.data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4">Nenhum resultado encontrado.</td></tr>';
+                        return;
+                    }
+
+                    json.data.forEach(u => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>
+                                <img src="${u.profile_pic_url}" class="rounded-circle" width="32" height="32" onerror="this.src='https://via.placeholder.com/32'">
+                            </td>
+                            <td>
+                                <div class="fw-bold">${u.username}</div>
+                                <div class="small text-muted">${u.full_name || ''}</div>
+                            </td>
+                            <td class="font-monospace">${u.id}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary" onclick="addIgIdToInvestigate('${u.id}', '${u.username}')">
+                                    <i class="fas fa-plus"></i> Usar
+                                </button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="4" class="text-center text-danger py-4">${json.error}</td></tr>`;
+                }
+            } catch (e) {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center text-danger py-4">Erro: ${e.message}</td></tr>`;
+            }
+        }
+
+        function addIgIdToInvestigate(id, username) {
+            const textarea = document.getElementById('ig-input-list');
+            const current = textarea.value.trim();
+            textarea.value = current ? (current + '\n' + id) : id;
+
+            // Trigger input event to update count
+            const event = new Event('input');
+            textarea.dispatchEvent(event);
+
+            // Optional: Close modal or show feedback
+            const btn = event.target || document.activeElement;
+            if (btn) {
+                const icon = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i>';
+                btn.classList.add('btn-success');
+                btn.classList.remove('btn-outline-primary');
+                setTimeout(() => {
+                    btn.innerHTML = icon;
+                    btn.classList.remove('btn-success');
+                    btn.classList.add('btn-outline-primary');
+                }, 1000);
+            }
+        }
+    </script>
+    <!-- Access Check -->
+    <script src="/assets/js/check_access.js"></script>
+</body>
+
+</html>
+

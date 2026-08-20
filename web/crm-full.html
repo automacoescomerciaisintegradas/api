@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM & Pagamentos - IAU2 API</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="/assets/css/style.css" rel="stylesheet">
+    <style>
+        /* Kanban Styles */
+        .kanban-container {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            padding-bottom: 16px;
+            min-height: 500px;
+        }
+
+        .kanban-column {
+            min-width: 280px;
+            max-width: 280px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 16px;
+            flex-shrink: 0;
+        }
+
+        .kanban-column-header {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .kanban-column-header .badge {
+            font-size: 11px;
+        }
+
+        .lead-card {
+            background: white;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 12px;
+            cursor: grab;
+            transition: all 0.2s;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .lead-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .lead-card.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+        }
+
+        .lead-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .lead-value {
+            font-size: 15px;
+            font-weight: 700;
+            color: #10b981;
+        }
+
+        .lead-actions {
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .lead-card:hover .lead-actions {
+            opacity: 1;
+        }
+
+        .pipeline-value {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .pipeline-value strong {
+            color: #10b981;
+        }
+
+        /* CobranÃ§a Status */
+        .cobranca-pendente {
+            border-left: 3px solid #f59e0b;
+        }
+
+        .cobranca-aprovado {
+            border-left: 3px solid #10b981;
+        }
+
+        .cobranca-recusado {
+            border-left: 3px solid #ef4444;
+        }
+
+        /* Timeline */
+        .timeline-item {
+            position: relative;
+            padding-left: 24px;
+            margin-bottom: 16px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 6px;
+            top: 8px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #6366f1;
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            left: 9px;
+            top: 20px;
+            width: 2px;
+            height: calc(100% + 8px);
+            background: #e5e7eb;
+        }
+
+        .timeline-item:last-child::after {
+            display: none;
+        }
+
+        /* View Toggle */
+        .view-toggle .btn {
+            padding: 6px 12px;
+        }
+
+        .view-toggle .btn.active {
+            background: #3b82f6;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="d-flex" id="wrapper">
+        <!-- Sidebar -->
+        <div id="sidebar-wrapper">
+            <div class="sidebar-heading text-center py-4">
+                <img src="/assets/logo.jpg" alt="Logo" class="rounded-circle mb-2"
+                    style="width: 48px; height: 48px; border: 2px solid #10b981;">
+                <div class="small fw-bold letter-spacing-1">WHATSMIAU2</div>
+            </div>
+            <div class="list-group list-group-flush mt-3">
+                <a href="/dashboard" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                </a>
+                <a href="/connections" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-wifi me-2"></i> ConexÃµes
+                </a>
+                <a href="/disparador" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-paper-plane me-2"></i> Disparador
+                </a>
+                <a href="/contacts" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-address-book me-2"></i> Contatos
+                </a>
+                <a href="/tickets" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-ticket-alt me-2"></i> Tickets
+                </a>
+                <a href="/kanban" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-columns me-2"></i> Kanban
+                </a>
+                <a href="/crm-full" class="list-group-item list-group-item-action bg-transparent active">
+                    <i class="fas fa-hand-holding-usd me-2"></i> CRM & Pagamentos
+                </a>
+                <a href="/internal-chat" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-comments me-2"></i> Chat Interno
+                </a>
+                <div class="border-top my-3"></div>
+                <a href="/settings" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-cog me-2"></i> ConfiguraÃ§Ãµes
+                </a>
+                <a href="/" class="list-group-item list-group-item-action bg-transparent text-danger">
+                    <i class="fas fa-sign-out-alt me-2"></i> Sair
+                </a>
+            </div>
+        </div>
+
+        <!-- Page Content -->
+        <div id="page-content-wrapper">
+            <nav class="navbar navbar-expand-lg navbar-custom px-4">
+                <div class="d-flex align-items-center w-100 justify-content-between">
+                    <div class="d-flex align-items-center">
+                        <button class="btn btn-outline-secondary me-3" id="menu-toggle">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                        <div class="d-flex align-items-center d-none d-md-flex">
+                            <div class="status-dot status-online"></div>
+                            <span class="small fw-medium">Sistema Online</span>
+                        </div>
+                    </div>
+                    <div class="dropdown">
+                        <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle text-dark"
+                            id="dropdownUser1" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="/assets/img/avatar-support.png" alt="user" width="32" height="32"
+                                class="rounded-circle me-2 bg-light p-1">
+                            <strong class="d-none d-md-inline">Admin</strong>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                            <li><a class="dropdown-item" href="/profile.html"><i class="fas fa-user me-2"></i>
+                                    Perfil</a></li>
+                            <li><a class="dropdown-item" href="/subscription.html"><i
+                                        class="fas fa-credit-card me-2"></i> Assinatura</a>
+                            </li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item text-danger" href="#" onclick="localStorage.removeItem('token'); localStorage.removeItem('user'); window.location.href='/login.html'; return false;"><i
+                                        class="fas fa-sign-out-alt me-2"></i> Sair</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="container-fluid p-4">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+                    <div>
+                        <h2 class="fw-bold text-dark mb-1">ðŸ’° CRM & CobranÃ§as PIX</h2>
+                        <p class="text-muted mb-0">Gerencie leads e envie cobranÃ§as via Mercado Pago</p>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap align-items-center">
+                        <!-- Filtro por Tags -->
+                        <div class="dropdown">
+                            <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="tagFilter"
+                                data-bs-toggle="dropdown">
+                                <i class="fas fa-tags me-1"></i> Tags
+                            </button>
+                            <ul class="dropdown-menu" id="tagFilterMenu">
+                                <li><a class="dropdown-item active" href="#" onclick="filterByTag('')">Todas</a></li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <li><a class="dropdown-item" href="#" onclick="filterByTag('cliente')"><span
+                                            class="badge bg-success me-2">Cliente</span></a></li>
+                                <li><a class="dropdown-item" href="#" onclick="filterByTag('prospect')"><span
+                                            class="badge bg-primary me-2">Prospect</span></a></li>
+                                <li><a class="dropdown-item" href="#" onclick="filterByTag('vip')"><span
+                                            class="badge bg-warning text-dark me-2">VIP</span></a></li>
+                                <li><a class="dropdown-item" href="#" onclick="filterByTag('frio')"><span
+                                            class="badge bg-info me-2">Frio</span></a></li>
+                                <li><a class="dropdown-item" href="#" onclick="filterByTag('perdido')"><span
+                                            class="badge bg-danger me-2">Perdido</span></a></li>
+                            </ul>
+                        </div>
+
+                        <div class="view-toggle btn-group">
+                            <button class="btn btn-outline-secondary active" id="view-kanban"
+                                onclick="setView('kanban')">
+                                <i class="fas fa-columns"></i>
+                            </button>
+                            <button class="btn btn-outline-secondary" id="view-table" onclick="setView('table')">
+                                <i class="fas fa-list"></i>
+                            </button>
+                        </div>
+
+                        <!-- Dropdown de aÃ§Ãµes -->
+                        <div class="dropdown">
+                            <button class="btn btn-outline-primary dropdown-toggle" type="button"
+                                data-bs-toggle="dropdown">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="#" onclick="openModal('import')"><i
+                                            class="fas fa-file-import me-2"></i>Importar CSV</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="exportLeadsCSV()"><i
+                                            class="fas fa-file-export me-2"></i>Exportar CSV</a></li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <li><a class="dropdown-item" href="#" onclick="openModal('tags')"><i
+                                            class="fas fa-tags me-2"></i>Gerenciar Tags</a></li>
+                            </ul>
+                        </div>
+
+                        <button class="btn btn-primary shadow-sm" onclick="openModal('lead')">
+                            <i class="fas fa-plus me-2"></i> Novo Lead
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Cards de MÃ©tricas -->
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-lg-3">
+                        <div class="card stat-card p-3 border-0 shadow-sm"
+                            style="background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%); color: white;">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="text-white-50 small text-uppercase fw-bold mb-1">Total de Leads</h6>
+                                    <h2 class="fw-bold mb-0" id="stat-leads">0</h2>
+                                </div>
+                                <div class="bg-white bg-opacity-20 p-2 rounded">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="card stat-card p-3 border-0 shadow-sm"
+                            style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white;">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="text-white-50 small text-uppercase fw-bold mb-1">ConversÃµes</h6>
+                                    <h2 class="fw-bold mb-0" id="stat-conversoes">0</h2>
+                                </div>
+                                <div class="bg-white bg-opacity-20 p-2 rounded">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="card stat-card p-3 border-0 shadow-sm"
+                            style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white;">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="text-white-50 small text-uppercase fw-bold mb-1">CobranÃ§as PIX</h6>
+                                    <h2 class="fw-bold mb-0" id="stat-cobrancas">0</h2>
+                                </div>
+                                <div class="bg-white bg-opacity-20 p-2 rounded">
+                                    <i class="fas fa-qrcode"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="card stat-card p-3 border-0 shadow-sm"
+                            style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white;">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="text-white-50 small text-uppercase fw-bold mb-1">Receita Total</h6>
+                                    <h2 class="fw-bold mb-0" id="stat-receita">R$ 0</h2>
+                                </div>
+                                <div class="bg-white bg-opacity-20 p-2 rounded">
+                                    <i class="fas fa-dollar-sign"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kanban View -->
+                <div id="kanban-view">
+                    <div class="kanban-container" id="kanban-board">
+                        <!-- Novo -->
+                        <div class="kanban-column" data-status="novo">
+                            <div class="kanban-column-header">
+                                <span><i class="fas fa-sparkles text-primary me-2"></i>Novo</span>
+                                <span class="badge bg-primary" id="count-novo">0</span>
+                            </div>
+                            <div class="pipeline-value mb-3">
+                                <i class="fas fa-coins me-1"></i> Pipeline: <strong id="value-novo">R$ 0</strong>
+                            </div>
+                            <div class="kanban-items" data-status="novo"></div>
+                        </div>
+
+                        <!-- Em Contato -->
+                        <div class="kanban-column" data-status="contato">
+                            <div class="kanban-column-header">
+                                <span><i class="fas fa-comments text-warning me-2"></i>Em Contato</span>
+                                <span class="badge bg-warning text-dark" id="count-contato">0</span>
+                            </div>
+                            <div class="pipeline-value mb-3">
+                                <i class="fas fa-coins me-1"></i> Pipeline: <strong id="value-contato">R$ 0</strong>
+                            </div>
+                            <div class="kanban-items" data-status="contato"></div>
+                        </div>
+
+                        <!-- NegociaÃ§Ã£o -->
+                        <div class="kanban-column" data-status="negociacao">
+                            <div class="kanban-column-header">
+                                <span><i class="fas fa-handshake text-info me-2"></i>NegociaÃ§Ã£o</span>
+                                <span class="badge bg-info" id="count-negociacao">0</span>
+                            </div>
+                            <div class="pipeline-value mb-3">
+                                <i class="fas fa-coins me-1"></i> Pipeline: <strong id="value-negociacao">R$ 0</strong>
+                            </div>
+                            <div class="kanban-items" data-status="negociacao"></div>
+                        </div>
+
+                        <!-- Proposta Enviada -->
+                        <div class="kanban-column" data-status="proposta">
+                            <div class="kanban-column-header">
+                                <span><i class="fas fa-file-invoice text-purple me-2"></i>Proposta</span>
+                                <span class="badge bg-secondary" id="count-proposta">0</span>
+                            </div>
+                            <div class="pipeline-value mb-3">
+                                <i class="fas fa-coins me-1"></i> Pipeline: <strong id="value-proposta">R$ 0</strong>
+                            </div>
+                            <div class="kanban-items" data-status="proposta"></div>
+                        </div>
+
+                        <!-- Fechado -->
+                        <div class="kanban-column" data-status="fechado">
+                            <div class="kanban-column-header">
+                                <span><i class="fas fa-trophy text-success me-2"></i>Fechado</span>
+                                <span class="badge bg-success" id="count-fechado">0</span>
+                            </div>
+                            <div class="pipeline-value mb-3">
+                                <i class="fas fa-coins me-1"></i> Ganho: <strong id="value-fechado">R$ 0</strong>
+                            </div>
+                            <div class="kanban-items" data-status="fechado"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table View -->
+                <div id="table-view" style="display: none;">
+                    <div class="card p-4 shadow-sm border-0">
+                        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                            <h5 class="fw-bold mb-0">Pipeline de Vendas</h5>
+                            <div class="d-flex gap-2">
+                                <select class="form-select form-select-sm" id="filter-status" onchange="renderTable()"
+                                    style="width: auto;">
+                                    <option value="">Todos Status</option>
+                                    <option value="novo">Novo</option>
+                                    <option value="contato">Em Contato</option>
+                                    <option value="negociacao">NegociaÃ§Ã£o</option>
+                                    <option value="proposta">Proposta</option>
+                                    <option value="fechado">Fechado</option>
+                                </select>
+                                <input type="text" class="form-control form-control-sm" id="filter-search"
+                                    placeholder="Buscar..." onkeyup="renderTable()" style="width: 200px;">
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Nome</th>
+                                        <th>Empresa</th>
+                                        <th>WhatsApp</th>
+                                        <th>Status</th>
+                                        <th>Valor</th>
+                                        <th>AÃ§Ãµes</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="leads-tbody">
+                                    <tr>
+                                        <td colspan="6" class="text-center py-5 text-muted">
+                                            <i class="fas fa-inbox fa-3x mb-3 d-block"></i>
+                                            Nenhum lead cadastrado. Clique em "Novo Lead" para comeÃ§ar.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Novo Lead -->
+    <div class="modal fade" id="modal-lead" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-user-plus text-primary me-2"></i>Novo Lead</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="form-lead" onsubmit="saveLead(event)">
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Nome Completo *</label>
+                                <input type="text" class="form-control" id="lead-nome" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Empresa</label>
+                                <input type="text" class="form-control" id="lead-empresa">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">WhatsApp *</label>
+                                <input type="text" class="form-control" id="lead-whatsapp" placeholder="5588999999999"
+                                    required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">E-mail</label>
+                                <input type="email" class="form-control" id="lead-email">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Valor Potencial (R$)</label>
+                                <input type="number" step="0.01" class="form-control" id="lead-valor"
+                                    placeholder="0.00">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Status</label>
+                                <select class="form-select" id="lead-status">
+                                    <option value="novo">Novo</option>
+                                    <option value="contato">Em Contato</option>
+                                    <option value="negociacao">NegociaÃ§Ã£o</option>
+                                    <option value="proposta">Proposta Enviada</option>
+                                    <option value="fechado">Fechado</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-bold">ObservaÃ§Ãµes</label>
+                                <textarea class="form-control" id="lead-obs" rows="2"
+                                    placeholder="AnotaÃ§Ãµes sobre o lead..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0">
+                        <button type="button" class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Salvar Lead
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal PIX -->
+    <div class="modal fade" id="modal-pix" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header border-0 bg-light">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-qrcode text-primary me-2"></i>Gerar CobranÃ§a PIX
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="form-pix" onsubmit="generatePix(event)">
+                    <div class="modal-body">
+                        <div class="alert alert-info d-flex align-items-center mb-3">
+                            <i class="fas fa-user-circle fa-2x me-3"></i>
+                            <div>
+                                <strong id="pix-lead-name">-</strong><br>
+                                <small id="pix-lead-phone" class="text-muted">-</small>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Valor (R$) *</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-success text-white">R$</span>
+                                <input type="number" step="0.01" class="form-control form-control-lg" id="pix-valor"
+                                    required placeholder="0.00">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">DescriÃ§Ã£o</label>
+                            <input type="text" class="form-control" id="pix-desc" placeholder="Pagamento do serviÃ§o">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Expira em</label>
+                            <select class="form-select" id="pix-expira">
+                                <option value="15">15 minutos</option>
+                                <option value="30" selected>30 minutos</option>
+                                <option value="60">1 hora</option>
+                                <option value="1440">24 horas</option>
+                            </select>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="pix-send-whatsapp" checked>
+                            <label class="form-check-label small" for="pix-send-whatsapp">
+                                Enviar cobranÃ§a via WhatsApp automaticamente
+                            </label>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0">
+                        <button type="button" class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-qrcode me-2"></i>Gerar PIX
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Detalhes do Lead -->
+    <div class="modal fade" id="modal-details" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-user text-primary me-2"></i><span
+                            id="detail-name">Lead</span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="fw-bold mb-3">InformaÃ§Ãµes</h6>
+                            <p><strong>Empresa:</strong> <span id="detail-empresa">-</span></p>
+                            <p><strong>WhatsApp:</strong> <span id="detail-whatsapp">-</span></p>
+                            <p><strong>E-mail:</strong> <span id="detail-email">-</span></p>
+                            <p><strong>Valor:</strong> <span id="detail-valor" class="text-success fw-bold">R$ 0</span>
+                            </p>
+                            <p><strong>Status:</strong> <span id="detail-status">-</span></p>
+                            <p><strong>Criado em:</strong> <span id="detail-created">-</span></p>
+
+                            <div class="mt-4">
+                                <h6 class="fw-bold mb-3">AÃ§Ãµes RÃ¡pidas</h6>
+                                <div class="d-flex gap-2 flex-wrap">
+                                    <button class="btn btn-success btn-sm" onclick="sendWhatsApp()">
+                                        <i class="fab fa-whatsapp me-1"></i> Enviar Mensagem
+                                    </button>
+                                    <button class="btn btn-primary btn-sm" onclick="openPixFromDetails()">
+                                        <i class="fas fa-qrcode me-1"></i> Gerar PIX
+                                    </button>
+                                    <button class="btn btn-outline-danger btn-sm" onclick="deleteLeadFromDetails()">
+                                        <i class="fas fa-trash me-1"></i> Excluir
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="fw-bold mb-3">HistÃ³rico</h6>
+                            <div id="detail-timeline" class="small">
+                                <div class="timeline-item">
+                                    <div class="text-muted">Nenhuma atividade registrada</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Importar CSV -->
+            <div class="modal fade" id="modal-import" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header border-0 bg-light">
+                            <h5 class="modal-title fw-bold"><i class="fas fa-file-import text-primary me-2"></i>Importar
+                                Leads (CSV)</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="alert alert-info small">
+                                <i class="fas fa-info-circle me-2"></i>
+                                O arquivo CSV deve ter as colunas: <strong>nome, whatsapp, email, empresa, valor,
+                                    status, tags</strong>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Selecionar Arquivo CSV</label>
+                                <input type="file" class="form-control" id="csv-file" accept=".csv,.txt">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Tag padrÃ£o para importados</label>
+                                <select class="form-select" id="import-tag">
+                                    <option value="">Nenhuma</option>
+                                    <option value="importado">Importado</option>
+                                    <option value="prospect">Prospect</option>
+                                    <option value="cliente">Cliente</option>
+                                </select>
+                            </div>
+
+                            <div id="import-preview" class="d-none">
+                                <hr>
+                                <h6 class="fw-bold">PrÃ©-visualizaÃ§Ã£o</h6>
+                                <div class="table-responsive" style="max-height: 200px;">
+                                    <table class="table table-sm small" id="preview-table">
+                                        <thead></thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                                <p class="text-muted small mt-2">
+                                    <span id="preview-count">0</span> leads serÃ£o importados
+                                </p>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0">
+                            <button type="button" class="btn btn-outline-secondary"
+                                data-bs-dismiss="modal">Cancelar</button>
+                            <button type="button" class="btn btn-primary" onclick="importCSV()" id="btn-import"
+                                disabled>
+                                <i class="fas fa-upload me-2"></i>Importar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Gerenciar Tags -->
+            <div class="modal fade" id="modal-tags" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header border-0 bg-light">
+                            <h5 class="modal-title fw-bold"><i class="fas fa-tags text-primary me-2"></i>Gerenciar Tags
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p class="text-muted small">Tags disponÃ­veis para categorizar seus leads:</p>
+
+                            <div class="d-flex flex-wrap gap-2 mb-4" id="tags-container">
+                                <span class="badge bg-success px-3 py-2">Cliente</span>
+                                <span class="badge bg-primary px-3 py-2">Prospect</span>
+                                <span class="badge bg-warning text-dark px-3 py-2">VIP</span>
+                                <span class="badge bg-info px-3 py-2">Frio</span>
+                                <span class="badge bg-danger px-3 py-2">Perdido</span>
+                                <span class="badge bg-secondary px-3 py-2">Importado</span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Adicionar Nova Tag</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="new-tag-name" placeholder="Nome da tag">
+                                    <select class="form-select" id="new-tag-color" style="max-width: 120px;">
+                                        <option value="primary">Azul</option>
+                                        <option value="success">Verde</option>
+                                        <option value="warning">Amarelo</option>
+                                        <option value="danger">Vermelho</option>
+                                        <option value="info">Ciano</option>
+                                        <option value="secondary">Cinza</option>
+                                        <option value="dark">Preto</option>
+                                    </select>
+                                    <button class="btn btn-primary" onclick="addNewTag()">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <hr>
+                            <h6 class="fw-bold">EstatÃ­sticas</h6>
+                            <div id="tag-stats" class="small">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span><span class="badge bg-success">Cliente</span></span>
+                                    <span id="count-tag-cliente">0 leads</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span><span class="badge bg-primary">Prospect</span></span>
+                                    <span id="count-tag-prospect">0 leads</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span><span class="badge bg-warning text-dark">VIP</span></span>
+                                    <span id="count-tag-vip">0 leads</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <script src="/socket.io/socket.io.js"></script>
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+            <script>
+                // State
+                let leads = [];
+                function getAdminHeaders(isJson = true) {
+                    const headers = { 'x-admin-password': 'iau2-api-admin' };
+                    if (isJson) headers['Content-Type'] = 'application/json';
+                    return headers;
+                }
+                let cobrancas = [];
+                let selectedLead = null;
+                let currentView = 'kanban';
+                const socket = io();
+                let modalLead, modalPix, modalDetails;
+
+                // Status config
+                const statusConfig = {
+                    novo: { label: 'Novo', badge: 'bg-primary', icon: 'fas fa-sparkles' },
+                    contato: { label: 'Em Contato', badge: 'bg-warning text-dark', icon: 'fas fa-comments' },
+                    negociacao: { label: 'NegociaÃ§Ã£o', badge: 'bg-info', icon: 'fas fa-handshake' },
+                    proposta: { label: 'Proposta', badge: 'bg-secondary', icon: 'fas fa-file-invoice' },
+                    fechado: { label: 'Fechado', badge: 'bg-success', icon: 'fas fa-trophy' }
+                };
+
+                // Menu toggle
+                document.getElementById("menu-toggle")?.addEventListener("click", function () {
+                    document.getElementById("wrapper").classList.toggle("sb-sidenav-toggled");
+                });
+
+                // Init modals
+                document.addEventListener('DOMContentLoaded', async function () {
+                    modalLead = new bootstrap.Modal(document.getElementById('modal-lead'));
+                    modalPix = new bootstrap.Modal(document.getElementById('modal-pix'));
+                    modalDetails = new bootstrap.Modal(document.getElementById('modal-details'));
+
+                    await loadLeads();
+                    setupDragAndDrop();
+
+                    // Socket.IO - Escutar notificaÃ§Ãµes de pagamento
+                    socket.on('payment-confirmed', (data) => {
+                        console.log('ðŸ’° Pagamento confirmado:', data);
+
+                        // Mostrar notificaÃ§Ã£o
+                        showPaymentNotification(data);
+
+                        // Recarregar leads para atualizar status
+                        loadLeads();
+                    });
+                });
+
+                // NotificaÃ§Ã£o de pagamento confirmado
+                function showPaymentNotification(data) {
+                    // Criar notificaÃ§Ã£o visual
+                    const notification = document.createElement('div');
+                    notification.className = 'position-fixed';
+                    notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; max-width: 400px;';
+                    notification.innerHTML = `
+                <div class="card shadow-lg border-success animate__animated animate__bounceInRight">
+                    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                        <span><i class="fas fa-check-circle me-2"></i>PIX Confirmado!</span>
+                        <button type="button" class="btn-close btn-close-white btn-sm" onclick="this.closest('.position-fixed').remove()"></button>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-2"><strong>ðŸ‘¤ ${data.leadName}</strong></p>
+                        <p class="mb-0 text-success fw-bold fs-4">
+                            <i class="fas fa-coins me-2"></i>R$ ${data.amount.toFixed(2)}
+                        </p>
+                        <small class="text-muted">Pagamento ID: ${data.paymentId}</small>
+                    </div>
+                </div>
+            `;
+                    document.body.appendChild(notification);
+
+                    // Auto-remover apÃ³s 10 segundos
+                    setTimeout(() => notification.remove(), 10000);
+
+                    // Tocar som de notificaÃ§Ã£o (opcional)
+                    try {
+                        const audio = new Audio('/assets/sounds/payment.mp3');
+                        audio.volume = 0.5;
+                        audio.play().catch(() => { });
+                    } catch (e) { }
+                }
+
+                // Load leads from server
+                async function loadLeads() {
+                    try {
+                        const res = await fetch('/api/crm/leads', { headers: getAdminHeaders(false) });
+                        const data = await res.json();
+                        if (data.success) {
+                            leads = data.leads || [];
+                        } else {
+                            // Fallback to localStorage
+                            leads = JSON.parse(localStorage.getItem('crm_leads') || '[]');
+                        }
+                    } catch (e) {
+                        leads = JSON.parse(localStorage.getItem('crm_leads') || '[]');
+                    }
+
+                    updateStats();
+                    renderKanban();
+                    renderTable();
+                }
+
+                // Save leads to server
+                async function saveLeadsToServer() {
+                    try {
+                        await fetch('/api/crm/leads', {
+                            method: 'POST',
+                            headers: getAdminHeaders(true),
+                            body: JSON.stringify({ leads })
+                        });
+                    } catch (e) {
+                        console.error('Erro ao salvar leads:', e);
+                    }
+                    localStorage.setItem('crm_leads', JSON.stringify(leads));
+                }
+
+                // Toast
+                function showToast(msg, type = 'success') {
+                    const toast = document.createElement('div');
+                    toast.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show position-fixed`;
+                    toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+                    toast.innerHTML = `
+                ${msg}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+                    document.body.appendChild(toast);
+                    setTimeout(() => toast.remove(), 4000);
+                }
+
+                // View toggle
+                function setView(view) {
+                    currentView = view;
+                    document.getElementById('view-kanban').classList.toggle('active', view === 'kanban');
+                    document.getElementById('view-table').classList.toggle('active', view === 'table');
+                    document.getElementById('kanban-view').style.display = view === 'kanban' ? 'block' : 'none';
+                    document.getElementById('table-view').style.display = view === 'table' ? 'block' : 'none';
+                }
+
+                // Save Lead
+                async function saveLead(e) {
+                    e.preventDefault();
+                    const lead = {
+                        id: Date.now().toString(),
+                        nome: document.getElementById('lead-nome').value,
+                        whatsapp: document.getElementById('lead-whatsapp').value.replace(/\D/g, ''),
+                        email: document.getElementById('lead-email').value,
+                        empresa: document.getElementById('lead-empresa').value,
+                        valor: parseFloat(document.getElementById('lead-valor').value) || 0,
+                        status: document.getElementById('lead-status').value,
+                        obs: document.getElementById('lead-obs').value,
+                        createdAt: new Date().toISOString(),
+                        history: [{ type: 'created', date: new Date().toISOString(), text: 'Lead criado' }]
+                    };
+                    leads.push(lead);
+                    await saveLeadsToServer();
+                    modalLead.hide();
+                    document.getElementById('form-lead').reset();
+                    showToast('âœ… Lead cadastrado com sucesso!');
+                    updateStats();
+                    renderKanban();
+                    renderTable();
+                }
+
+                // Render Kanban
+                function renderKanban() {
+                    const statuses = ['novo', 'contato', 'negociacao', 'proposta', 'fechado'];
+
+                    statuses.forEach(status => {
+                        const container = document.querySelector(`.kanban-items[data-status="${status}"]`);
+                        const statusLeads = leads.filter(l => l.status === status);
+                        const totalValue = statusLeads.reduce((sum, l) => sum + (l.valor || 0), 0);
+
+                        // Update counts
+                        document.getElementById(`count-${status}`).textContent = statusLeads.length;
+                        document.getElementById(`value-${status}`).textContent = `R$ ${totalValue.toLocaleString('pt-BR', { minimumFractionDigits: 0 })}`;
+
+                        if (statusLeads.length === 0) {
+                            container.innerHTML = '<div class="text-center text-muted small py-3">Nenhum lead</div>';
+                            return;
+                        }
+
+                        container.innerHTML = statusLeads.map(lead => `
+                    <div class="lead-card" draggable="true" data-id="${lead.id}" onclick="openLeadDetails('${lead.id}')">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div class="d-flex align-items-center">
+                                <div class="lead-avatar me-2">${lead.nome.charAt(0).toUpperCase()}</div>
+                                <div>
+                                    <div class="fw-bold small">${lead.nome}</div>
+                                    <div class="text-muted" style="font-size: 11px;">${lead.empresa || 'Sem empresa'}</div>
+                                </div>
+                            </div>
+                            <div class="lead-actions">
+                                <button class="btn btn-sm btn-link p-0 text-success" onclick="event.stopPropagation(); openPixModal('${lead.id}')" title="Gerar PIX">
+                                    <i class="fas fa-qrcode"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="lead-value">R$ ${(lead.valor || 0).toLocaleString('pt-BR', { minimumFractionDigits: 0 })}</div>
+                            <a href="https://wa.me/${lead.whatsapp}" target="_blank" class="text-success small" onclick="event.stopPropagation()">
+                                <i class="fab fa-whatsapp"></i>
+                            </a>
+                        </div>
+                    </div>
+                `).join('');
+                    });
+                }
+
+                // Drag and Drop
+                function setupDragAndDrop() {
+                    document.querySelectorAll('.kanban-items').forEach(container => {
+                        container.addEventListener('dragover', e => {
+                            e.preventDefault();
+                            container.style.background = '#e0e7ff';
+                        });
+
+                        container.addEventListener('dragleave', () => {
+                            container.style.background = '';
+                        });
+
+                        container.addEventListener('drop', async e => {
+                            e.preventDefault();
+                            container.style.background = '';
+                            const leadId = e.dataTransfer.getData('text/plain');
+                            const newStatus = container.dataset.status;
+
+                            const lead = leads.find(l => l.id === leadId);
+                            if (lead && lead.status !== newStatus) {
+                                lead.status = newStatus;
+                                lead.history = lead.history || [];
+                                lead.history.push({
+                                    type: 'status_change',
+                                    date: new Date().toISOString(),
+                                    text: `Status alterado para ${statusConfig[newStatus].label}`
+                                });
+                                await saveLeadsToServer();
+                                showToast(`Lead movido para ${statusConfig[newStatus].label}`);
+                                updateStats();
+                                renderKanban();
+                                renderTable();
+                            }
+                        });
+                    });
+
+                    // Re-add drag listeners after render
+                    document.addEventListener('dragstart', e => {
+                        if (e.target.classList.contains('lead-card')) {
+                            e.target.classList.add('dragging');
+                            e.dataTransfer.setData('text/plain', e.target.dataset.id);
+                        }
+                    });
+
+                    document.addEventListener('dragend', e => {
+                        if (e.target.classList.contains('lead-card')) {
+                            e.target.classList.remove('dragging');
+                        }
+                    });
+                }
+
+                // Render Table
+                function renderTable() {
+                    const tbody = document.getElementById('leads-tbody');
+                    const filterStatus = document.getElementById('filter-status').value;
+                    const filterSearch = document.getElementById('filter-search').value.toLowerCase();
+
+                    let filtered = leads.filter(l => {
+                        if (filterStatus && l.status !== filterStatus) return false;
+                        if (filterSearch) {
+                            const searchStr = `${l.nome} ${l.empresa} ${l.whatsapp}`.toLowerCase();
+                            if (!searchStr.includes(filterSearch)) return false;
+                        }
+                        return true;
+                    });
+
+                    if (filtered.length === 0) {
+                        tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="fas fa-inbox fa-3x mb-3 d-block"></i>
+                            Nenhum lead encontrado
+                        </td>
+                    </tr>
+                `;
+                        return;
+                    }
+
+                    tbody.innerHTML = filtered.map(l => `
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="lead-avatar me-2" style="width: 32px; height: 32px; font-size: 12px;">${l.nome.charAt(0).toUpperCase()}</div>
+                            <strong>${l.nome}</strong>
+                        </div>
+                    </td>
+                    <td>${l.empresa || '-'}</td>
+                    <td><i class="fab fa-whatsapp text-success me-1"></i> ${l.whatsapp}</td>
+                    <td><span class="badge ${statusConfig[l.status].badge}">${statusConfig[l.status].label}</span></td>
+                    <td><strong class="text-success">R$ ${(l.valor || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</strong></td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="openPixModal('${l.id}')" title="Gerar PIX">
+                            <i class="fas fa-qrcode"></i>
+                        </button>
+                        <a href="https://wa.me/${l.whatsapp}" target="_blank" class="btn btn-sm btn-success" title="WhatsApp">
+                            <i class="fab fa-whatsapp"></i>
+                        </a>
+                        <button class="btn btn-sm btn-outline-info" onclick="openLeadDetails('${l.id}')" title="Detalhes">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteLead('${l.id}')" title="Excluir">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+                }
+
+                // Stats
+                function updateStats() {
+                    document.getElementById('stat-leads').textContent = leads.length;
+                    document.getElementById('stat-conversoes').textContent = leads.filter(l => l.status === 'fechado').length;
+                    document.getElementById('stat-cobrancas').textContent = cobrancas.length;
+                    const receita = leads.filter(l => l.status === 'fechado').reduce((sum, l) => sum + (l.valor || 0), 0);
+                    document.getElementById('stat-receita').textContent = `R$ ${receita.toLocaleString('pt-BR', { minimumFractionDigits: 0 })}`;
+                }
+
+                // Open PIX Modal
+                function openPixModal(id) {
+                    selectedLead = leads.find(l => l.id == id);
+                    if (selectedLead) {
+                        document.getElementById('pix-lead-name').textContent = selectedLead.nome;
+                        document.getElementById('pix-lead-phone').textContent = selectedLead.whatsapp;
+                        document.getElementById('pix-valor').value = selectedLead.valor || '';
+                        modalPix.show();
+                    }
+                }
+
+                // Generate PIX
+                async function generatePix(e) {
+                    e.preventDefault();
+
+                    const valor = parseFloat(document.getElementById('pix-valor').value);
+                    const descricao = document.getElementById('pix-desc').value || 'Pagamento';
+                    const expiracao = parseInt(document.getElementById('pix-expira').value);
+                    const sendWhatsApp = document.getElementById('pix-send-whatsapp').checked;
+
+                    try {
+                        showToast('â³ Gerando PIX...');
+
+                        const res = await fetch('/api/mercadopago/pix', {
+                            method: 'POST',
+                            headers: getAdminHeaders(true),
+                            body: JSON.stringify({
+                                valor,
+                                descricao,
+                                leadId: selectedLead.id,
+                                leadName: selectedLead.nome,
+                                leadEmail: selectedLead.email,
+                                leadWhatsapp: selectedLead.whatsapp,
+                                expiracao
+                            })
+                        });
+
+                        const json = await res.json();
+
+                        if (json.success) {
+                            // Add to cobrancas
+                            cobrancas.push({
+                                id: json.data.id,
+                                leadId: selectedLead.id,
+                                valor,
+                                status: 'pendente',
+                                pixCode: json.data.pixCode,
+                                createdAt: new Date().toISOString()
+                            });
+
+                            // Add to lead history
+                            selectedLead.history = selectedLead.history || [];
+                            selectedLead.history.push({
+                                type: 'pix_created',
+                                date: new Date().toISOString(),
+                                text: `PIX de R$ ${valor.toFixed(2)} gerado`
+                            });
+                            await saveLeadsToServer();
+                            updateStats();
+
+                            if (sendWhatsApp) {
+                                // Enviar cÃ³digo PIX via WhatsApp
+                                await fetch('/api/iau2-api/send-text', {
+                                    method: 'POST',
+                                    headers: getAdminHeaders(true),
+                                    body: JSON.stringify({
+                                        number: selectedLead.whatsapp,
+                                        text: `ðŸ’³ *CobranÃ§a PIX*\n\nðŸ“‹ *DescriÃ§Ã£o:* ${descricao}\nðŸ’° *Valor:* R$ ${valor.toFixed(2)}\nâ° *Expira em:* ${expiracao} minutos\n\n*Copie o cÃ³digo abaixo:*\n\n\`\`\`${json.data.pixCode}\`\`\`\n\n_ApÃ³s o pagamento, vocÃª receberÃ¡ a confirmaÃ§Ã£o automaticamente._`
+                                    })
+                                });
+                                showToast('âœ… PIX gerado e enviado para o cliente!');
+                            } else {
+                                showToast('âœ… PIX gerado com sucesso!');
+                                // Show PIX code
+                                alert(`CÃ³digo PIX:\n\n${json.data.pixCode}`);
+                            }
+
+                            modalPix.hide();
+                            document.getElementById('form-pix').reset();
+                        } else {
+                            throw new Error(json.error || 'Erro ao gerar PIX');
+                        }
+                    } catch (err) {
+                        showToast('âŒ ' + err.message, 'error');
+                    }
+                }
+
+                // Open Lead Details
+                function openLeadDetails(id) {
+                    selectedLead = leads.find(l => l.id == id);
+                    if (!selectedLead) return;
+
+                    document.getElementById('detail-name').textContent = selectedLead.nome;
+                    document.getElementById('detail-empresa').textContent = selectedLead.empresa || '-';
+                    document.getElementById('detail-whatsapp').textContent = selectedLead.whatsapp;
+                    document.getElementById('detail-email').textContent = selectedLead.email || '-';
+                    document.getElementById('detail-valor').textContent = `R$ ${(selectedLead.valor || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+                    document.getElementById('detail-status').innerHTML = `<span class="badge ${statusConfig[selectedLead.status].badge}">${statusConfig[selectedLead.status].label}</span>`;
+                    document.getElementById('detail-created').textContent = new Date(selectedLead.createdAt).toLocaleString('pt-BR');
+
+                    // Render history
+                    const history = selectedLead.history || [];
+                    if (history.length > 0) {
+                        document.getElementById('detail-timeline').innerHTML = history.slice().reverse().map(h => `
+                    <div class="timeline-item">
+                        <div class="fw-bold">${h.text}</div>
+                        <div class="text-muted">${new Date(h.date).toLocaleString('pt-BR')}</div>
+                    </div>
+                `).join('');
+                    } else {
+                        document.getElementById('detail-timeline').innerHTML = '<div class="text-muted">Nenhuma atividade registrada</div>';
+                    }
+
+                    modalDetails.show();
+                }
+
+                function sendWhatsApp() {
+                    if (selectedLead) {
+                        window.open(`https://wa.me/${selectedLead.whatsapp}`, '_blank');
+                    }
+                }
+
+                function openPixFromDetails() {
+                    if (selectedLead) {
+                        modalDetails.hide();
+                        setTimeout(() => openPixModal(selectedLead.id), 300);
+                    }
+                }
+
+                async function deleteLeadFromDetails() {
+                    if (selectedLead && confirm('Tem certeza que deseja excluir este lead?')) {
+                        await deleteLead(selectedLead.id);
+                        modalDetails.hide();
+                    }
+                }
+
+                // Delete lead
+                async function deleteLead(id) {
+                    if (confirm('Tem certeza que deseja excluir este lead?')) {
+                        leads = leads.filter(l => l.id != id);
+                        await saveLeadsToServer();
+                        showToast('Lead excluÃ­do!');
+                        updateStats();
+                        renderKanban();
+                        renderTable();
+                    }
+                }
+
+                /* ===================== 
+                   IMPORTAÃ‡ÃƒO CSV
+                ===================== */
+
+                let csvData = [];
+                let modalImport, modalTags;
+                let currentTagFilter = '';
+
+                // Inicializar modais extras
+                document.addEventListener('DOMContentLoaded', function () {
+                    modalImport = new bootstrap.Modal(document.getElementById('modal-import'));
+                    modalTags = new bootstrap.Modal(document.getElementById('modal-tags'));
+
+                    // Listener para arquivo CSV
+                    document.getElementById('csv-file').addEventListener('change', handleCSVFile);
+                });
+
+                function openModal(type) {
+                    if (type === 'lead') {
+                        document.getElementById('form-lead').reset();
+                        modalLead.show();
+                    }
+                    if (type === 'pix') modalPix.show();
+                    if (type === 'import') {
+                        document.getElementById('csv-file').value = '';
+                        document.getElementById('import-preview').classList.add('d-none');
+                        document.getElementById('btn-import').disabled = true;
+                        csvData = [];
+                        modalImport.show();
+                    }
+                    if (type === 'tags') {
+                        updateTagStats();
+                        modalTags.show();
+                    }
+                }
+
+                function handleCSVFile(e) {
+                    const file = e.target.files[0];
+                    if (!file) return;
+
+                    const reader = new FileReader();
+                    reader.onload = function (event) {
+                        const text = event.target.result;
+                        parseCSV(text);
+                    };
+                    reader.readAsText(file, 'UTF-8');
+                }
+
+                function parseCSV(text) {
+                    const lines = text.split(/\r?\n/).filter(line => line.trim());
+                    if (lines.length < 2) {
+                        showToast('Arquivo CSV vazio ou invÃ¡lido', 'error');
+                        return;
+                    }
+
+                    // Detectar separador (vÃ­rgula ou ponto e vÃ­rgula)
+                    const separator = lines[0].includes(';') ? ';' : ',';
+                    const headers = lines[0].toLowerCase().split(separator).map(h => h.trim().replace(/['"]/g, ''));
+
+                    csvData = [];
+                    for (let i = 1; i < lines.length; i++) {
+                        const values = lines[i].split(separator).map(v => v.trim().replace(/['"]/g, ''));
+                        if (values.length < 2) continue;
+
+                        const row = {};
+                        headers.forEach((header, idx) => {
+                            row[header] = values[idx] || '';
+                        });
+
+                        // Mapear campos
+                        csvData.push({
+                            nome: row.nome || row.name || row.cliente || '',
+                            whatsapp: (row.whatsapp || row.telefone || row.phone || row.celular || '').replace(/\D/g, ''),
+                            email: row.email || row['e-mail'] || '',
+                            empresa: row.empresa || row.company || '',
+                            valor: parseFloat(row.valor || row.value || 0) || 0,
+                            status: row.status || 'novo',
+                            tags: row.tags ? row.tags.split(',').map(t => t.trim()) : []
+                        });
+                    }
+
+                    // Filtrar apenas vÃ¡lidos
+                    csvData = csvData.filter(row => row.nome && row.whatsapp);
+
+                    // Mostrar preview
+                    showCSVPreview();
+                }
+
+                function showCSVPreview() {
+                    if (csvData.length === 0) {
+                        showToast('Nenhum lead vÃ¡lido encontrado no CSV', 'error');
+                        return;
+                    }
+
+                    const preview = document.getElementById('import-preview');
+                    const table = document.getElementById('preview-table');
+                    const count = document.getElementById('preview-count');
+                    const btnImport = document.getElementById('btn-import');
+
+                    // Mostrar atÃ© 5 linhas
+                    const previewData = csvData.slice(0, 5);
+
+                    table.querySelector('thead').innerHTML = `
+                        <tr>
+                            <th>Nome</th>
+                            <th>WhatsApp</th>
+                            <th>Valor</th>
+                        </tr>
+                    `;
+
+                    table.querySelector('tbody').innerHTML = previewData.map(row => `
+                        <tr>
+                            <td>${row.nome}</td>
+                            <td>${row.whatsapp}</td>
+                            <td>R$ ${row.valor.toFixed(2)}</td>
+                        </tr>
+                    `).join('');
+
+                    count.textContent = csvData.length;
+                    preview.classList.remove('d-none');
+                    btnImport.disabled = false;
+                }
+
+                async function importCSV() {
+                    if (csvData.length === 0) return;
+
+                    const defaultTag = document.getElementById('import-tag').value;
+                    let imported = 0;
+
+                    for (const row of csvData) {
+                        // Adicionar tag padrÃ£o se selecionada
+                        if (defaultTag && !row.tags.includes(defaultTag)) {
+                            row.tags.push(defaultTag);
+                        }
+
+                        const lead = {
+                            id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+                            nome: row.nome,
+                            whatsapp: row.whatsapp,
+                            email: row.email,
+                            empresa: row.empresa,
+                            valor: row.valor,
+                            status: row.status || 'novo',
+                            tags: row.tags,
+                            obs: '',
+                            createdAt: new Date().toISOString(),
+                            history: [{ type: 'created', date: new Date().toISOString(), text: 'Lead importado via CSV' }]
+                        };
+
+                        leads.push(lead);
+                        imported++;
+                    }
+
+                    await saveLeadsToServer();
+                    modalImport.hide();
+                    showToast(`âœ… ${imported} leads importados com sucesso!`);
+                    updateStats();
+                    renderKanban();
+                    renderTable();
+                }
+
+                /* ===================== 
+                   EXPORTAÃ‡ÃƒO CSV
+                ===================== */
+
+                function exportLeadsCSV() {
+                    if (leads.length === 0) {
+                        showToast('Nenhum lead para exportar', 'error');
+                        return;
+                    }
+
+                    const headers = ['nome', 'whatsapp', 'email', 'empresa', 'valor', 'status', 'tags', 'criado_em'];
+                    const rows = leads.map(l => [
+                        l.nome,
+                        l.whatsapp,
+                        l.email || '',
+                        l.empresa || '',
+                        l.valor || 0,
+                        l.status,
+                        (l.tags || []).join(';'),
+                        new Date(l.createdAt).toLocaleDateString('pt-BR')
+                    ]);
+
+                    const csvContent = [
+                        headers.join(','),
+                        ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+                    ].join('\n');
+
+                    const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+                    const link = document.createElement('a');
+                    link.href = URL.createObjectURL(blob);
+                    link.download = `leads_${new Date().toISOString().split('T')[0]}.csv`;
+                    link.click();
+
+                    showToast(`âœ… ${leads.length} leads exportados!`);
+                }
+
+                /* ===================== 
+                   FILTRO POR TAGS
+                ===================== */
+
+                function filterByTag(tag) {
+                    currentTagFilter = tag;
+
+                    // Atualizar menu
+                    document.querySelectorAll('#tagFilterMenu .dropdown-item').forEach(item => {
+                        item.classList.remove('active');
+                    });
+                    event.target.closest('.dropdown-item').classList.add('active');
+
+                    // Atualizar botÃ£o
+                    const btn = document.getElementById('tagFilter');
+                    if (tag) {
+                        btn.innerHTML = `<i class="fas fa-tags me-1"></i> ${tag}`;
+                    } else {
+                        btn.innerHTML = `<i class="fas fa-tags me-1"></i> Tags`;
+                    }
+
+                    renderKanban();
+                    renderTable();
+                }
+
+                function getFilteredLeads() {
+                    if (!currentTagFilter) return leads;
+                    return leads.filter(l => l.tags && l.tags.includes(currentTagFilter));
+                }
+
+                /* ===================== 
+                   GERENCIAR TAGS
+                ===================== */
+
+                const tagColors = {
+                    cliente: 'success',
+                    prospect: 'primary',
+                    vip: 'warning',
+                    frio: 'info',
+                    perdido: 'danger',
+                    importado: 'secondary'
+                };
+
+                function getTagBadge(tag) {
+                    const color = tagColors[tag.toLowerCase()] || 'secondary';
+                    const textClass = color === 'warning' ? 'text-dark' : '';
+                    return `<span class="badge bg-${color} ${textClass} me-1">${tag}</span>`;
+                }
+
+                function updateTagStats() {
+                    const stats = {};
+                    leads.forEach(lead => {
+                        (lead.tags || []).forEach(tag => {
+                            stats[tag] = (stats[tag] || 0) + 1;
+                        });
+                    });
+
+                    const el = document.getElementById('count-tag-cliente');
+                    if (el) el.textContent = `${stats['cliente'] || 0} leads`;
+
+                    const prospectEl = document.getElementById('count-tag-prospect');
+                    if (prospectEl) prospectEl.textContent = `${stats['prospect'] || 0} leads`;
+
+                    const vipEl = document.getElementById('count-tag-vip');
+                    if (vipEl) vipEl.textContent = `${stats['vip'] || 0} leads`;
+                }
+
+                function addNewTag() {
+                    const name = document.getElementById('new-tag-name').value.trim().toLowerCase();
+                    const color = document.getElementById('new-tag-color').value;
+
+                    if (!name) {
+                        showToast('Digite um nome para a tag', 'error');
+                        return;
+                    }
+
+                    tagColors[name] = color;
+
+                    // Adicionar ao container
+                    const container = document.getElementById('tags-container');
+                    const textClass = color === 'warning' ? 'text-dark' : '';
+                    container.innerHTML += `<span class="badge bg-${color} ${textClass} px-3 py-2">${name.charAt(0).toUpperCase() + name.slice(1)}</span>`;
+
+                    // Limpar input
+                    document.getElementById('new-tag-name').value = '';
+
+                    showToast(`âœ… Tag "${name}" criada!`);
+                }
+
+                // Sobrescrever renderKanban para usar filtro de tags
+                const originalRenderKanban = renderKanban;
+                renderKanban = function () {
+                    const statuses = ['novo', 'contato', 'negociacao', 'proposta', 'fechado'];
+                    const filteredLeads = getFilteredLeads();
+
+                    statuses.forEach(status => {
+                        const container = document.querySelector(`.kanban-items[data-status="${status}"]`);
+                        const statusLeads = filteredLeads.filter(l => l.status === status);
+                        const totalValue = statusLeads.reduce((sum, l) => sum + (l.valor || 0), 0);
+
+                        document.getElementById(`count-${status}`).textContent = statusLeads.length;
+                        document.getElementById(`value-${status}`).textContent = `R$ ${totalValue.toLocaleString('pt-BR', { minimumFractionDigits: 0 })}`;
+
+                        if (statusLeads.length === 0) {
+                            container.innerHTML = '<div class="text-center text-muted small py-3">Nenhum lead</div>';
+                            return;
+                        }
+
+                        container.innerHTML = statusLeads.map(lead => `
+                            <div class="lead-card" draggable="true" data-id="${lead.id}" onclick="openLeadDetails('${lead.id}')">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div class="d-flex align-items-center">
+                                        <div class="lead-avatar me-2">${lead.nome.charAt(0).toUpperCase()}</div>
+                                        <div>
+                                            <div class="fw-bold small">${lead.nome}</div>
+                                            <div class="text-muted" style="font-size: 11px;">${lead.empresa || 'Sem empresa'}</div>
+                                        </div>
+                                    </div>
+                                    <div class="lead-actions">
+                                        <button class="btn btn-sm btn-link p-0 text-success" onclick="event.stopPropagation(); openPixModal('${lead.id}')" title="Gerar PIX">
+                                            <i class="fas fa-qrcode"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                ${(lead.tags && lead.tags.length > 0) ? `<div class="mb-2">${lead.tags.map(t => getTagBadge(t)).join('')}</div>` : ''}
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="lead-value">R$ ${(lead.valor || 0).toLocaleString('pt-BR', { minimumFractionDigits: 0 })}</div>
+                                    <a href="https://wa.me/${lead.whatsapp}" target="_blank" class="text-success small" onclick="event.stopPropagation()">
+                                        <i class="fab fa-whatsapp"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        `).join('');
+                    });
+                };
+
+            </script>
+</body>
+
+</html>

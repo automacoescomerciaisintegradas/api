@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "skills": {
+    "gws-gmail": {
+      "source": "googleworkspace/cli",
+      "ref": "main",
+      "sourceType": "github",
+      "skillPath": "skills/gws-gmail/SKILL.md",
+      "computedHash": "31b12bd4bfa3fe1b5132067c597f85f5d3456060658a904a54ed6cb5b32ab6e4"
+    }
+  }
+}

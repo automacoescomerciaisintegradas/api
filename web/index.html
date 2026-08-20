@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-W3L2B8B');</script>
+    <!-- End Google Tag Manager -->
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API iau2 | Operação WhatsApp Profissional</title>
+    <meta name="description" content="A plataforma definitiva para criar chatbots inteligentes e integrar o WhatsApp aos seus sistemas.">
+    
+    <link rel="icon" type="image/jpeg" href="/assets/logo.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dark: '#0c0a09',
+                        darker: '#111111',
+                        glass: 'rgba(255, 255, 255, 0.05)',
+                        'glass-border': 'rgba(255, 255, 255, 0.1)',
+                        brand: {
+                            green: '#E54D42',
+                            gold: '#f59e0b',
+                            pink: '#ec4899',
+                            cyan: '#06b6d4'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    animation: {
+                        'blob': 'blob 7s infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Custom Styles for things Tailwind makes verbose */
+        body {
+            background-color: #0c0a09;
+            color: #fafaf9;
+            overflow-x: hidden;
+        }
+        h1, h2, .cinema-title {
+            text-wrap: balance;
+        }
+        .skip-link {
+            position: absolute;
+            top: -48px;
+            left: 1rem;
+            z-index: 80;
+            background: #E54D42;
+            color: #052e16;
+            padding: 0.55rem 0.9rem;
+            border-radius: 0.6rem;
+            font-weight: 700;
+            transition: top 0.2s ease;
+        }
+        .skip-link:focus {
+            top: 1rem;
+            outline: none;
+        }
+        .grain-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.08;
+            background-image:
+                radial-gradient(circle at 20% 30%, rgba(255,255,255,0.3) 0.4px, transparent 0.6px),
+                radial-gradient(circle at 80% 70%, rgba(255,255,255,0.2) 0.4px, transparent 0.7px);
+            background-size: 4px 4px, 6px 6px;
+        }
+        /* Glassmorphism utility */
+        .glass-panel {
+            background: rgba(20, 20, 20, 0.4);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        /* Animated Text Gradient */
+        .text-gradient {
+            background: linear-gradient(to right, #f59e0b, #ec4899, #06b6d4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            background-size: 200% auto;
+            animation: textShine 4s linear infinite;
+        }
+        @keyframes textShine {
+            to { background-position: 200% center; }
+        }
+        /* Button Hover Effects */
+        .btn-glow:hover {
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.5);
+            transform: translateY(-2px);
+        }
+        a, button {
+            transition: transform 220ms ease, background-color 220ms ease, color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+        }
+        a:active, button:active {
+            transform: scale(0.98);
+        }
+        a:focus-visible, button:focus-visible {
+            outline: 2px solid #E54D42;
+            outline-offset: 2px;
+        }
+        /* Modal Transitions */
+        .modal-overlay {
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease-out;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            transform: scale(0.95) translateY(20px);
+            transition: all 0.3s ease-out;
+        }
+        .modal-overlay.active .modal-content {
+            transform: scale(1) translateY(0);
+        }
+        /* Status Dot */
+        .status-dot {
+            box-shadow: 0 0 10px #E54D42;
+        }
+        .status-dot.offline {
+            background-color: #ef4444;
+            box-shadow: 0 0 10px #ef4444;
+        }
+        /* Hero Carousel */
+        .hero-carousel {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+        }
+        .carousel-track {
+            display: flex;
+            transition: transform 0.55s ease;
+            will-change: transform;
+        }
+        .carousel-slide {
+            min-width: 100%;
+            position: relative;
+            aspect-ratio: 16 / 9;
+        }
+        .carousel-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .carousel-slide::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.7) 10%, rgba(0,0,0,0.2) 45%, rgba(0,0,0,0.05) 100%);
+        }
+        .carousel-caption {
+            position: absolute;
+            left: 1rem;
+            right: 1rem;
+            bottom: 1rem;
+            z-index: 2;
+            background: rgba(10, 10, 10, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 0.9rem;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 0.75rem 1rem;
+        }
+        .carousel-caption h3 {
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        .carousel-caption p {
+            color: #d1d5db;
+            font-size: 0.88rem;
+            margin-top: 0.25rem;
+        }
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 3;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(15, 15, 15, 0.55);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+        }
+        .carousel-btn:hover {
+            background: rgba(245, 158, 11, 0.8);
+            transform: translateY(-50%) scale(1.06);
+            box-shadow: 0 10px 25px rgba(245, 158, 11, 0.35);
+        }
+        .carousel-btn.prev { left: 0.85rem; }
+        .carousel-btn.next { right: 0.85rem; }
+        .carousel-dots {
+            position: absolute;
+            left: 50%;
+            bottom: 0.9rem;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 0.5rem;
+            z-index: 3;
+        }
+        .carousel-dot {
+            width: 0.6rem;
+            height: 0.6rem;
+            border-radius: 9999px;
+            border: 0;
+            background: rgba(255, 255, 255, 0.35);
+            cursor: pointer;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+        .carousel-dot.is-active {
+            background: #f59e0b;
+            transform: scale(1.15);
+        }
+        /* Cinematic Section */
+        .cinematic-wrap {
+            position: relative;
+            height: 320vh;
+            margin: 4rem auto 2rem;
+            max-width: 1200px;
+            border-radius: 2rem;
+        }
+        .cinematic-stage {
+            position: relative;
+            min-height: 100dvh;
+            border-radius: 2rem;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 40px 120px rgba(0, 0, 0, 0.65), inset 0 0 80px rgba(0, 0, 0, 0.35);
+            background: #050505;
+        }
+        .cinema-frame {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transform: scale(1.08);
+            background-size: cover;
+            background-position: center;
+            filter: saturate(1.02) contrast(1.06);
+            will-change: opacity, transform;
+        }
+        .cinema-frame::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(4,4,4,0.22), rgba(4,4,4,0.64));
+        }
+        .cinema-ambient {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(45% 35% at 25% 20%, rgba(245, 158, 11, 0.22), transparent 70%),
+                radial-gradient(40% 40% at 78% 30%, rgba(236, 72, 153, 0.15), transparent 75%),
+                radial-gradient(35% 40% at 50% 82%, rgba(6, 182, 212, 0.14), transparent 75%);
+            mix-blend-mode: screen;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .cinema-content {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: min(860px, 92%);
+            z-index: 3;
+            padding: 2.2rem;
+            border-radius: 1.4rem;
+            background: rgba(13, 13, 13, 0.42);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+            display: flex;
+            flex-direction: column;
+            gap: 0.95rem;
+        }
+        .cinema-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.38rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.74rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: #fbbf24;
+            background: rgba(251, 191, 36, 0.12);
+            border: 1px solid rgba(251, 191, 36, 0.26);
+        }
+        .cinema-title {
+            font-size: clamp(1.6rem, 4vw, 3.1rem);
+            line-height: 1.1;
+            font-weight: 800;
+            color: #fff;
+        }
+        .cinema-subtitle {
+            color: #fbbf24;
+            font-size: clamp(1.02rem, 2vw, 1.35rem);
+            font-weight: 700;
+            line-height: 1.35;
+        }
+        .cinema-copy {
+            color: #d1d5db;
+            font-size: clamp(0.95rem, 1.6vw, 1.02rem);
+            line-height: 1.5;
+            max-width: 56ch;
+        }
+        .cinema-proof {
+            color: #f3f4f6;
+            font-size: 0.95rem;
+            font-weight: 700;
+            line-height: 1.45;
+            max-width: 56ch;
+        }
+        .cinema-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        .cinema-actions a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.7rem 1.2rem;
+            border-radius: 9999px;
+            color: #f5f5f5;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+        .cinema-actions .cta-primary {
+            background: linear-gradient(90deg, #E54D42, #10b981);
+            color: #022c22;
+            border-color: rgba(16, 185, 129, 0.7);
+        }
+        .cinema-progress {
+            width: 100%;
+            height: 6px;
+            border-radius: 9999px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.15);
+        }
+        .cinema-progress > span {
+            display: block;
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #f59e0b, #ec4899);
+            transition: width 0.1s linear;
+        }
+        @media (max-width: 820px) {
+            .cinematic-wrap { height: 260vh; }
+            .cinema-content { padding: 1.25rem; }
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0c0a09; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+    </style>
+</head>
+<body class="antialiased font-sans selection:bg-brand-gold selection:text-dark">
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W3L2B8B"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+
+    <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
+    <div class="grain-overlay" aria-hidden="true"></div>
+    
+    <!-- Background Animated Blobs -->
+    <div class="fixed inset-0 w-full h-full pointer-events-none z-[-1] overflow-hidden">
+        <div class="absolute top-0 -left-4 w-72 h-72 bg-brand-green rounded-full mix-blend-screen filter blur-[100px] opacity-20 animate-blob"></div>
+        <div class="absolute top-0 -right-4 w-72 h-72 bg-brand-gold rounded-full mix-blend-screen filter blur-[100px] opacity-20 animate-blob animation-delay-2000"></div>
+        <div class="absolute -bottom-8 left-20 w-72 h-72 bg-brand-green rounded-full mix-blend-screen filter blur-[100px] opacity-15 animate-blob animation-delay-4000"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass-panel border-b-0">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center gap-3">
+                    <img src="/assets/logo.jpg" alt="Logo" class="h-10 w-10 rounded-xl object-cover border border-glass-border shadow-lg">
+                    <span class="text-2xl font-bold tracking-tight text-white">API <span class="text-brand-gold">iau2</span></span>
+                </div>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#features" class="text-gray-300 hover:text-white transition-colors text-sm font-medium">Recursos</a>
+                    <a href="/docs.html" class="text-gray-300 hover:text-white transition-colors text-sm font-medium">Docs</a>
+                    <a href="/instancias.html" class="text-gray-300 hover:text-white transition-colors text-sm font-medium text-brand-green">Instâncias</a>
+                    <button onclick="window.location.href='/subscription.html'" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 px-6 py-2.5 rounded-full text-sm font-semibold transition-all hover:scale-105">
+                        Ver Planos
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main id="conteudo-principal" class="relative pt-32 pb-20 lg:pt-48 lg:pb-32">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center max-w-4xl mx-auto">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-panel border-brand-gold/30 text-brand-gold text-sm font-medium mb-8 animate-float">
+                    <span class="relative flex h-3 w-3">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-gold opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-3 w-3 bg-brand-gold"></span>
+                    </span>
+                    Operação WhatsApp modular e auditável
+                </div>
+                
+                <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight mb-8 leading-tight">
+                    Controle suas Instâncias <br/>
+                    <span class="text-gradient">Sem Ruído</span>
+                </h1>
+                
+                <p class="text-lg md:text-xl text-gray-400 mb-10 max-w-2xl mx-auto leading-relaxed">
+                    A plataforma definitiva para gerenciar conexões WhatsApp em tempo real, automatizar atendimentos e integrar seu stack comercial com estabilidade total.
+                </p>
+                
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    <a href="/manager" class="button btn-glow inline-flex items-center justify-center rounded-full bg-gradient-to-r from-emerald-400 to-emerald-500 px-6 py-3.5 font-extrabold text-slate-950 shadow-[0_16px_30px_rgba(34,197,94,0.25)]">
+                        Abrir Dashboard
+                    </a>
+                    <a href="/docs.html" class="w-full sm:w-auto px-8 py-4 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-full text-lg transition-all flex items-center justify-center gap-2">
+                        📖 Ver Documentação
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Hero Carousel -->
+        <div class="mt-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <section class="hero-carousel rounded-2xl border border-glass-border shadow-2xl" data-carousel="hero" data-autoplay-intervals="15000,25000">
+                <div class="carousel-track">
+                    <article class="carousel-slide">
+                        <img src="/assets/maquina-vendas-comercial.jpg" alt="Visão geral da API iau2">
+                        <div class="carousel-caption">
+                            <h3>Painel operacional em foco</h3>
+                            <p>Controle status, conexões e mensagens em uma única interface.</p>
+                        </div>
+                    </article>
+                    <article class="carousel-slide">
+                        <img src="/assets/bg2-iau2-api.png" alt="Identidade visual API iau2">
+                        <div class="carousel-caption">
+                            <h3>Infraestrutura resiliente</h3>
+                            <p>Base modular pronta para escalar sua operação comercial.</p>
+                        </div>
+                    </article>
+                </div>
+                <button class="carousel-btn prev" type="button" data-action="prev" aria-label="Anterior">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                </button>
+                <button class="carousel-btn next" type="button" data-action="next" aria-label="Próximo">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+                <div class="carousel-dots" data-role="dots"></div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Features Section -->
+    <section id="features" class="py-24 relative z-10 bg-black/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-20">
+                <h2 class="text-brand-gold font-semibold tracking-wide text-sm mb-3 uppercase">Tudo o que você precisa</h2>
+                <p class="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-white sm:text-4xl">Operação Profissional</p>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="glass-panel p-8 lg:p-10 rounded-3xl group lg:col-span-7">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-green to-emerald-500 flex items-center justify-center mb-6 shadow-lg">
+                        <svg class="w-7 h-7 text-emerald-950" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-3">Instâncias em Tempo Real</h3>
+                    <p class="text-gray-300 leading-relaxed">Visualização direta do estado de cada conexão via SQLite recuperado. Controle total de status e proprietários.</p>
+                </div>
+                <div class="lg:col-span-5 grid grid-cols-1 gap-6">
+                    <div class="glass-panel p-7 rounded-2xl group">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-brand-gold to-orange-600 flex items-center justify-center mb-5 shadow-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-semibold text-white mb-2">Pareamento Seguro</h3>
+                        <p class="text-gray-400">Conexão simplificada por código de telefone para máxima agilidade operacional.</p>
+                    </div>
+                    <div class="glass-panel p-7 rounded-2xl group">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-brand-cyan to-blue-600 flex items-center justify-center mb-5 shadow-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-semibold text-white mb-2">Base Modular</h3>
+                        <p class="text-gray-400">Estrutura auditável pensada para manutenções rápidas e diagnósticos precisos.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cinematic Highlight -->
+    <section class="relative z-10 px-4 sm:px-6 lg:px-8">
+        <div class="cinematic-wrap" data-cinematic>
+            <div class="cinematic-stage">
+                <div class="cinema-frame" style="background-image: url('/assets/maquina-vendas-comercial.jpg');"></div>
+                <div class="cinema-frame" style="background-image: url('/assets/bg2-iau2-api.png');"></div>
+                <div class="cinema-frame" style="background-image: url('/assets/bg3.jpg');"></div>
+                <div class="cinema-ambient"></div>
+                <article class="cinema-content">
+                    <span class="cinema-badge">Venda Mais Agora</span>
+                    <h2 class="cinema-title">🚀 Ative Hoje e Escale Seu Atendimento</h2>
+                    <h3 class="cinema-subtitle">Máquina de Vendas Integrada</h3>
+                    <p class="cinema-copy">Não perca leads por lentidão. Conecte sua gestão comercial a um fluxo de automação resiliente.</p>
+                    <nav class="cinema-actions">
+                        <a class="cta-primary" href="/instancias.html">⚡ Abrir Instâncias</a>
+                        <a href="/docs">📖 Ler Docs</a>
+                    </nav>
+                    <div class="cinema-progress"><span data-cinema-progress></span></div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-glass-border bg-darker py-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <img src="/assets/logo.jpg" alt="Logo" class="w-12 h-12 rounded-xl mx-auto mb-6 opacity-80">
+            <p class="text-gray-500 text-sm">© 2026 Automações Comerciais Integradas. Todos os direitos reservados.</p>
+            <div class="flex justify-center gap-6 mt-4">
+                <a href="/privacy" class="text-gray-400 hover:text-white text-xs">Privacidade</a>
+                <a href="/terms" class="text-gray-400 hover:text-white text-xs">Termos</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating API Status -->
+    <div class="fixed bottom-6 right-6 glass-panel px-4 py-2.5 rounded-full flex items-center gap-3 z-40 backdrop-blur-md shadow-2xl">
+        <div id="statusDot" class="w-2.5 h-2.5 rounded-full bg-brand-green status-dot"></div>
+        <span id="statusText" class="text-sm font-medium text-gray-300 tracking-wide">API Online</span>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+    <script>
+        // Status Check
+        async function checkStatus() {
+            const dot = document.getElementById('statusDot');
+            const text = document.getElementById('statusText');
+            try {
+                const res = await fetch('/healthz');
+                if (res.ok) {
+                    dot.classList.remove('offline');
+                    text.textContent = 'API Online';
+                } else throw '';
+            } catch {
+                dot.classList.add('offline');
+                text.textContent = 'API Offline';
+            }
+        }
+
+        // Hero Carousel
+        function initHeroCarousel() {
+            const carousel = document.querySelector('[data-carousel="hero"]');
+            if (!carousel) return;
+            const track = carousel.querySelector('.carousel-track');
+            const slides = Array.from(track.querySelectorAll('.carousel-slide'));
+            const prev = carousel.querySelector('[data-action="prev"]');
+            const next = carousel.querySelector('[data-action="next"]');
+            let index = 1;
+            
+            if (slides.length <= 1) return;
+            
+            const firstClone = slides[0].cloneNode(true);
+            const lastClone = slides[slides.length - 1].cloneNode(true);
+            track.appendChild(firstClone);
+            track.insertBefore(lastClone, slides[0]);
+            
+            const render = (trans = true) => {
+                track.style.transition = trans ? 'transform 0.55s ease' : 'none';
+                track.style.transform = `translateX(-${index * 100}%)`;
+            };
+            
+            next.onclick = () => {
+                index++;
+                render();
+            };
+            prev.onclick = () => {
+                index--;
+                render();
+            };
+            
+            track.addEventListener('transitionend', () => {
+                if (index === slides.length + 1) { index = 1; render(false); }
+                if (index === 0) { index = slides.length; render(false); }
+            });
+            
+            render(false);
+            setInterval(() => { index++; render(); }, 30000);
+        }
+
+        // Cinematic GSAP
+        function initCinematic() {
+            const wrapper = document.querySelector('[data-cinematic]');
+            if (!wrapper || !window.gsap) return;
+            gsap.registerPlugin(ScrollTrigger);
+            const frames = gsap.utils.toArray('.cinema-frame');
+            const progress = document.querySelector('[data-cinema-progress]');
+            
+            gsap.set(frames, { opacity: 0, scale: 1.08 });
+            gsap.set(frames[0], { opacity: 1, scale: 1.03 });
+            
+            const tl = gsap.timeline({
+                scrollTrigger: {
+                    trigger: wrapper,
+                    start: 'top top',
+                    end: '+=220%',
+                    scrub: true,
+                    pin: '.cinematic-stage',
+                    onUpdate: (s) => { if(progress) progress.style.width = (s.progress * 100) + '%'; }
+                }
+            });
+            
+            frames.forEach((f, i) => {
+                if (i === 0) return;
+                tl.to(f, { opacity: 1, scale: 1.02, duration: 1 }, i)
+                  .to(frames[i-1], { opacity: 0, scale: 1.1, duration: 1 }, i);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initHeroCarousel();
+            initCinematic();
+            checkStatus();
+            setInterval(checkStatus, 30000);
+        });
+    </script>
+</body>
+</html>

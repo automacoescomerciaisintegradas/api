@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar Conexões - IAU2 API</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="/assets/css/style.css" rel="stylesheet">
+    <style>
+        .hover-shadow:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1) !important;
+            border-color: var(--primary-color) !important;
+        }
+    </style>
+</head>
+
+<body data-theme="light">
+
+    <div class="d-flex" id="wrapper">
+
+        <!-- Sidebar -->
+        <div id="sidebar-wrapper">
+            <div class="sidebar-heading text-center">
+                <i class="fas fa-robot"></i> IAU2 API
+            </div>
+            <div class="list-group list-group-flush mt-3">
+                <a href="/dashboard" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                </a>
+
+                <a href="/connections" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-wifi me-2"></i> Conexões
+                </a>
+
+                <a href="/disparador" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-paper-plane me-2"></i> Disparador
+                </a>
+
+                <a href="/exportar-contatos" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-file-export me-2"></i> Exportar Contatos
+                </a>
+
+                <a href="/resumo-grupos" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-chart-bar me-2"></i> Resumo de Grupos
+                </a>
+
+                <a href="/contacts" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-address-book me-2"></i> Contatos
+                </a>
+
+                <a href="/tickets" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-ticket-alt me-2"></i> Tickets
+                </a>
+
+                <a href="/kanban" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-columns me-2"></i> Kanban
+                </a>
+
+                <a href="/internal-chat" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-comments me-2"></i> Chat Interno
+                </a>
+
+                <div class="border-top my-3"></div>
+
+                <a href="/settings" class="list-group-item list-group-item-action bg-transparent">
+                    <i class="fas fa-cog me-2"></i> Configurações
+                </a>
+
+            </div>
+
+            <a href="#" onclick="localStorage.removeItem('token'); localStorage.removeItem('user'); window.location.href='/login.html'; return false;" class="list-group-item list-group-item-action bg-transparent text-danger mt-auto">
+                <i class="fas fa-sign-out-alt me-2"></i> Sair
+            </a>
+        </div>
+    </div>
+
+    <!-- Page Content -->
+    <div id="page-content-wrapper">
+
+        <nav class="navbar navbar-expand-lg navbar-custom px-4">
+            <div class="d-flex align-items-center w-100 justify-content-between">
+                <button class="btn btn-outline-secondary" id="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <div class="dropdown">
+                    <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle text-dark"
+                        id="dropdownUser1" data-bs-toggle="dropdown" aria-expanded="false">
+                        <img src="/assets/img/avatar-support.png" alt="user" width="32" height="32"
+                            class="rounded-circle me-2 bg-light p-1">
+                        <strong class="d-none d-md-inline">Admin</strong>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="dropdownUser1">
+                        <li><a class="dropdown-item" href="/profile.html"><i class="fas fa-user me-2"></i> Perfil</a>
+                        </li>
+                        <li><a class="dropdown-item" href="/subscription.html"><i class="fas fa-credit-card me-2"></i>
+                                Assinatura</a>
+                        </li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li><a class="dropdown-item text-danger" href="#" onclick="localStorage.removeItem('token'); localStorage.removeItem('user'); window.location.href='/login.html'; return false;"><i class="fas fa-sign-out-alt me-2"></i>
+                                Sair</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <div class="responsive-container">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold text-dark">Gerenciar Conexões</h2>
+                    <p class="text-muted">Conecte seus canais de WhatsApp, Instagram ou Facebook.</p>
+                </div>
+                <button class="btn btn-primary btn-lg shadow-sm" data-bs-toggle="modal" data-bs-target="#modalChoice">
+                    <i class="fas fa-plus me-2"></i> Nova Conexão
+                </button>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm p-3 border-start border-4 border-success">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="text-muted small text-uppercase fw-bold">Online</span>
+                                <h3 class="mb-0" id="count-online">0 Instâncias</h3>
+                            </div>
+                            <div class="bg-success bg-opacity-10 p-3 rounded-circle text-success"
+                                style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-check-circle fa-lg"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm p-3 border-start border-4 border-danger">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="text-muted small text-uppercase fw-bold">Desconectado</span>
+                                <h3 class="mb-0" id="count-offline">0 Instâncias</h3>
+                            </div>
+                            <div class="bg-danger bg-opacity-10 p-3 rounded-circle text-danger"
+                                style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-exclamation-triangle fa-lg"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3 border-bottom border-light">
+                    <h5 class="mb-0 fw-bold">Instâncias Ativas</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col" class="ps-4">Canal</th>
+                                <th scope="col">Nome da Sessão</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Última Atividade</th>
+                                <th scope="col" class="text-end pe-4">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="instances-table-body">
+                            <tr>
+                                <td colspan="5" class="text-center py-5">
+                                    <div class="spinner-border text-primary" role="status"></div>
+                                    <div class="mt-2 text-muted">Carregando instâncias...</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- Modal: Choice -->
+    <div class="modal fade" id="modalChoice" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 1rem;">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Escolha o tipo de canal</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="text-muted mb-4">Selecione qual plataforma você deseja integrar agora.</p>
+
+                    <div class="d-grid gap-3">
+                        <button
+                            class="btn btn-outline-light text-dark text-start p-3 shadow-sm border d-flex align-items-center hover-shadow"
+                            onclick="openQrModal()">
+                            <div class="bg-success text-white rounded-circle d-flex justify-content-center align-items-center me-3"
+                                style="min-width: 50px; height: 50px;">
+                                <i class="fab fa-whatsapp fa-2x"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold">WhatsApp (Código)</h6>
+                                <small class="text-muted">Conexão via código (método estável)</small>
+                            </div>
+                            <i class="fas fa-chevron-right ms-auto text-muted"></i>
+                        </button>
+
+                        <button
+                            class="btn btn-outline-light text-dark text-start p-3 shadow-sm border d-flex align-items-center hover-shadow"
+                            onclick="openMetaModal()">
+                            <div class="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center me-3"
+                                style="min-width: 50px; height: 50px;">
+                                <i class="fab fa-facebook fa-2x"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold">Facebook / Instagram</h6>
+                                <small class="text-muted">API Oficial (Meta Developers)</small>
+                            </div>
+                            <i class="fas fa-chevron-right ms-auto text-muted"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: New Instance Settings -->
+    <div class="modal fade" id="modalNewSettings" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 1rem;">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Nome da Conexão</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Identificador da Instância (sem espaços)</label>
+                        <input type="text" id="new-instance-name" class="form-control" placeholder="Ex: suporte_vendas">
+                    </div>
+                    <div class="alert alert-info small mb-3">
+                        <i class="fas fa-key me-1"></i> Pareamento disponível apenas por código.
+                    </div>
+                    <button class="btn btn-primary w-100 py-2 fw-bold" onclick="startNewInstance()">Continuar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: QR Code Display -->
+    <div class="modal fade" id="modalQR" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 1rem;">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold">Escaneie o QR Code</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center p-4">
+                    <div id="qr-container" class="bg-light p-3 rounded mb-3 d-inline-block border">
+                        <div class="spinner-border text-success" role="status"></div>
+                    </div>
+                    <p class="mb-3">Abra o WhatsApp no seu celular, vá em <strong>Aparelhos Conectados > Conectar
+                            Aparelho</strong>.</p>
+                    <div id="qr-status-alert" class="alert alert-info small">
+                        <i class="fas fa-spinner fa-spin me-2"></i> Aguardando leitura...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Meta API -->
+    <div class="modal fade" id="modalMeta" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 1rem;">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold">Configuração Meta API</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form onsubmit="saveMetaConfig(event)">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Token de Acesso</label>
+                            <input type="text" class="form-control" placeholder="EAAB...">
+                            <div class="form-text">Obtenha em <a href="https://developers.facebook.com/app"
+                                    target="_blank">developers.facebook.com/app</a></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">ID do App</label>
+                            <input type="text" class="form-control" placeholder="123456789">
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Salvar Integração</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Sidebar & Theme
+        const toggleSwitch = document.querySelector('#darkModeSwitch');
+        const body = document.body;
+        const wrapper = document.getElementById("wrapper");
+
+        if (localStorage.getItem('theme') === 'dark') {
+            body.setAttribute('data-theme', 'dark');
+            toggleSwitch.checked = true;
+        }
+
+        function toggleTheme() {
+            const theme = body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            body.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            toggleSwitch.checked = (theme === 'dark');
+        }
+
+        document.getElementById("menu-toggle").onclick = () => wrapper.classList.toggle("sb-sidenav-toggled");
+        function encodeInstance(name) { return encodeURIComponent((name || '').toString().trim()); }
+        const escapeForSingleQuotedAttr = (value) => (value || '').toString().replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+        // Active Link
+        const currentPath = window.location.pathname;
+        document.querySelectorAll('.list-group-item').forEach(link => {
+            if (link.getAttribute('href') === currentPath) link.classList.add('active');
+        });
+
+        // Instances Logic
+        async function fetchInstances() {
+            const tableBody = document.getElementById('instances-table-body');
+            try {
+                const res = await fetch('/v1/instance/fetchInstances', {
+                    headers: { 'x-admin-password': 'iau2-api-admin',  'Authorization': `Bearer ${localStorage.getItem('authToken') }` }
+                });
+                const instances = await res.json();
+                renderTable(instances);
+            } catch (e) {
+                console.error(e);
+                tableBody.innerHTML = `<tr><td colspan="5" class="text-center text-danger">Erro ao carregar instâncias.</td></tr>`;
+            }
+        }
+
+        function renderTable(instances) {
+            const tableBody = document.getElementById('instances-table-body');
+            const countOnline = document.getElementById('count-online');
+            const countOffline = document.getElementById('count-offline');
+
+            if (!instances || instances.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="5" class="text-center py-5 text-muted">Ainda não há instâncias criadas.</td></tr>';
+                countOnline.textContent = '0 Instâncias';
+                countOffline.textContent = '0 Instâncias';
+                return;
+            }
+
+            let onlineCount = 0;
+            let offlineCount = 0;
+
+            tableBody.innerHTML = instances.map(item => {
+                const inst = item.instance || item;
+                const name = inst.instanceName || inst.name;
+                const status = inst.status || 'disconnected';
+                const isConnected = status === 'connected';
+
+                if (isConnected) onlineCount++; else offlineCount++;
+                const escapedName = escapeForSingleQuotedAttr(name);
+
+                const statusBadge = isConnected ?
+                    '<span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill">Conectado</span>' :
+                    '<span class="badge bg-danger bg-opacity-10 text-danger px-3 py-2 rounded-pill">Desconectado</span>';
+
+                return `
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center">
+                                <div class="${isConnected ? 'bg-success' : 'bg-secondary'} text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="min-width: 40px; height: 40px;">
+                                    <i class="fab fa-whatsapp fa-lg"></i>
+                                </div>
+                                <div class="overflow-hidden">
+                                    <span class="d-block fw-bold text-truncate">${name}</span>
+                                    <small class="text-muted">ID: ${inst.instanceId || '---'}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="fw-bold text-dark">${name}</td>
+                        <td>${statusBadge}</td>
+                        <td class="text-muted">${inst.updatedAt ? new Date(inst.updatedAt).toLocaleString() : 'Recentemente'}</td>
+                        <td class="text-end pe-4">
+                            <div class="d-flex justify-content-end gap-2">
+                                ${!isConnected ?
+                        `<button class="btn btn-sm btn-success" onclick="connectInstance('${escapedName}')" title="Conectar WhatsApp">
+                            <i class="fas fa-plug me-1"></i> Conectar
+                        </button>` :
+                        `<button class="btn btn-sm btn-outline-secondary" onclick="disconnectInstance('${escapedName}')" title="Desconectar">
+                            <i class="fas fa-sign-out-alt me-1"></i> Desconectar
+                        </button>`
+                    }
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteInstance('${escapedName}')" title="Deletar">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            countOnline.textContent = `${onlineCount} Instância${onlineCount !== 1 ? 's' : ''}`;
+            countOffline.textContent = `${offlineCount} Instância${offlineCount !== 1 ? 's' : ''}`;
+        }
+
+        // Modals management
+        function openQrModal() {
+            bootstrap.Modal.getInstance(document.getElementById('modalChoice')).hide();
+            new bootstrap.Modal(document.getElementById('modalNewSettings')).show();
+        }
+
+        function openMetaModal() {
+            bootstrap.Modal.getInstance(document.getElementById('modalChoice')).hide();
+            new bootstrap.Modal(document.getElementById('modalMeta')).show();
+        }
+
+        async function startNewInstance() {
+            const name = document.getElementById('new-instance-name').value.trim();
+            if (!name) return alert("Digite um nome para a instância");
+
+            bootstrap.Modal.getInstance(document.getElementById('modalNewSettings')).hide();
+
+            try {
+                // Create instance
+                await fetch('/v1/instance/create', {
+                    method: 'POST',
+                    headers: { 'x-admin-password': 'iau2-api-admin', 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('authToken') }`
+                    },
+                    body: JSON.stringify({ instanceName: name })
+                });
+
+                window.location.href = `/pairing?method=phone&instance=${encodeInstance(name)}`;
+            } catch (e) {
+                alert("Erro ao criar instância: " + e.message);
+            }
+        }
+
+        async function connectInstance(name) {
+            // Redirecionar para a página de pareamento moderna
+            window.location.href = `/pairing?method=phone&instance=${encodeInstance(name)}`;
+        }
+
+        function startPolling(name) {
+            const it = setInterval(async () => {
+                const res = await fetch(`/v1/instance/connectionState/${encodeInstance(name)}`, {
+                    headers: { 'x-admin-password': 'iau2-api-admin',  'Authorization': `Bearer ${localStorage.getItem('authToken') }` }
+                });
+                const data = await res.json();
+                if (data.instance?.status === 'connected') {
+                    clearInterval(it);
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('modalQR'));
+                    if (modal) modal.hide();
+                    fetchInstances();
+                }
+            }, 3000);
+        }
+
+        async function disconnectInstance(name) {
+            if (!confirm(`Deseja desconectar a instância ${name}?`)) return;
+            await fetch(`/v1/instance/logout/${encodeInstance(name)}`, {
+                method: 'DELETE',
+                headers: { 'x-admin-password': 'iau2-api-admin',  'Authorization': `Bearer ${localStorage.getItem('authToken') }` }
+            });
+            fetchInstances();
+        }
+
+        async function deleteInstance(name) {
+            if (!confirm(`Deseja deletar permanentemente a instância ${name}?`)) return;
+            await fetch(`/v1/instance/delete/${encodeInstance(name)}`, {
+                method: 'DELETE',
+                headers: { 'x-admin-password': 'iau2-api-admin',  'Authorization': `Bearer ${localStorage.getItem('authToken') }` }
+            });
+            fetchInstances();
+        }
+
+        function saveMetaConfig(e) {
+            e.preventDefault();
+            alert("Configuração Meta salva!");
+            bootstrap.Modal.getInstance(document.getElementById('modalMeta')).hide();
+        }
+
+        fetchInstances();
+    </script>
+</body>
+
+</html>
+

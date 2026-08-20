@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Webhooks - API iau2</title>
+    <link href="/assets/css/design-system.css?v=2.0.0" rel="stylesheet">
+</head>
+<body class="p-4">
+    <div class="container-fluid">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h3 class="fw-bold mb-1">Webhooks</h3>
+                <p class="text-muted">Configure o recebimento de eventos e notificações em tempo real.</p>
+            </div>
+        </div>
+
+        <div class="card p-4">
+            <div class="card-header border-0 bg-transparent p-0 mb-3">
+                <h5 class="fw-bold mb-0">Configurações Gerais de Webhook</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">URL do Webhook</label>
+                    <input type="text" class="form-control" placeholder="https://seu-sistema.com/webhook" id="webhook-url">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Token de Segurança (Secret)</label>
+                    <input type="password" class="form-control" placeholder="Token secreto para validação" id="webhook-secret">
+                </div>
+                <button class="btn btn-primary btn-sm">
+                    <i class="fas fa-save me-1"></i> Salvar Webhook
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

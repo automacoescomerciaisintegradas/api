@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-W3L2B8B');</script>
+    <!-- End Google Tag Manager -->
+
+    <link href="/assets/css/design-system.css?v=1.0.2" rel="stylesheet">
+    <link href="/assets/css/style.css?v=1.0.2" rel="stylesheet">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+
+    
+
+    
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API IAU2 - Documentação Completa</title>
+    <meta name="description" content="API GO IAU2 - Sistema completo de gestão e automação para WhatsApp com whatsmeow">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <style>
+        :root {
+            --whatsapp: #E54D42;
+            --whatsapp-dark: #128c7e;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-hover: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+            --accent-red: #ef4444;
+            --border: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #1a2741 100%);
+            color: var(--text-primary);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 320px;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            padding: 32px 20px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--whatsapp);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sidebar-header p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .sidebar-section {
+            margin-bottom: 28px;
+        }
+
+        .sidebar-section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            margin-bottom: 6px;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .sidebar-link:hover {
+            background: var(--bg-hover);
+            color: var(--whatsapp);
+        }
+
+        .sidebar-link.active {
+            background: rgba(37, 211, 102, 0.15);
+            color: var(--whatsapp);
+            border-left: 3px solid var(--whatsapp);
+            padding-left: 9px;
+        }
+
+        .method-badge {
+            margin-left: auto;
+            font-size: 0.65rem;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .method-get { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+        .method-post { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .method-put { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+        .method-delete { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            margin-left: 320px;
+            padding: 40px 60px;
+            max-width: 1200px;
+        }
+
+        /* Header */
+        .header {
+            margin-bottom: 50px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--whatsapp) 0%, var(--accent-blue) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .badges {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .badge:hover {
+            border-color: var(--whatsapp);
+            color: var(--whatsapp);
+            transform: translateY(-2px);
+        }
+
+        /* References Section */
+        .references {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 40px;
+        }
+
+        .references h3 {
+            font-size: 1rem;
+            margin-bottom: 16px;
+            color: var(--whatsapp);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .reference-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .reference-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .reference-item:hover {
+            background: rgba(37, 211, 102, 0.15);
+            color: var(--whatsapp);
+        }
+
+        /* Sections */
+        section {
+            margin-bottom: 60px;
+        }
+
+        section h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        section h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-top: 24px;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        section p {
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        /* Endpoint Card */
+        .endpoint {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .endpoint:hover {
+            border-color: var(--whatsapp);
+            box-shadow: 0 8px 24px rgba(37, 211, 102, 0.1);
+        }
+
+        .endpoint-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .endpoint-method {
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+
+        .endpoint-path {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem;
+            color: var(--whatsapp);
+            flex: 1;
+            word-break: break-all;
+        }
+
+        .endpoint-body {
+            padding: 20px;
+        }
+
+        .endpoint-desc {
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            font-size: 0.95rem;
+        }
+
+        /* Parameters Table */
+        .params-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 0.85rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .params-table th {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 12px;
+            text-align: left;
+            color: var(--text-muted);
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .params-table td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+        }
+
+        .params-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .param-name {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-blue);
+            font-weight: 600;
+        }
+
+        .param-type {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-orange);
+            font-size: 0.8rem;
+        }
+
+        .required {
+            color: var(--accent-red);
+            font-weight: 600;
+        }
+
+        /* Code Block */
+        pre {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            overflow-x: auto;
+            margin: 16px 0;
+            position: relative;
+        }
+
+        pre code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            border-bottom: none;
+            border-radius: 8px 8px 0 0;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .code-header+pre {
+            border-top-left-radius: 0;
+            border-top-right-radius: 0;
+            margin-top: 0;
+        }
+
+        .copy-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: all 0.2s;
+            font-size: 0.8rem;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--whatsapp);
+        }
+
+        /* Alert */
+        .alert {
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin: 16px 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            border: 1px solid;
+        }
+
+        .alert-info {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+
+        .alert i {
+            font-size: 1.2rem;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .alert-info i { color: var(--accent-blue); }
+        .alert-success i { color: var(--accent-green); }
+        .alert-warning i { color: var(--accent-orange); }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 10px 16px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.9rem;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            color: var(--whatsapp);
+            border-bottom-color: var(--whatsapp);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* List */
+        ul {
+            margin-left: 20px;
+            margin-bottom: 16px;
+        }
+
+        li {
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 2px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .footer a {
+            color: var(--whatsapp);
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .footer a:hover {
+            color: var(--accent-blue);
+        }
+
+        /* Scroll */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 280px;
+                padding: 24px 16px;
+            }
+
+            .main {
+                margin-left: 280px;
+                padding: 32px 40px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+                padding: 20px;
+                z-index: 10;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 24px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            section h2 {
+                font-size: 1.5rem;
+            }
+
+            .reference-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    
+</head>
+
+<body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W3L2B8B"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+
+    
+
+    
+
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1><i class="fas fa-message"></i> API IAU2</h1>
+                <p>WhatsApp Automation Gateway</p>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Geral</div>
+                <a href="#overview" class="sidebar-link active"><i class="fas fa-info-circle"></i> Visão Geral</a>
+                <a href="#quickstart" class="sidebar-link"><i class="fas fa-rocket"></i> Quick Start</a>
+                <a href="#base-url" class="sidebar-link"><i class="fas fa-globe"></i> Base URL</a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Instâncias</div>
+                <a href="#list-instances" class="sidebar-link">
+                    <i class="fas fa-list"></i> Listar
+                    <span class="method-badge method-get">GET</span>
+                </a>
+                <a href="#create-instance" class="sidebar-link">
+                    <i class="fas fa-plus"></i> Criar
+                    <span class="method-badge method-post">POST</span>
+                </a>
+                <a href="#connection-state" class="sidebar-link">
+                    <i class="fas fa-link"></i> Status
+                    <span class="method-badge method-get">GET</span>
+                </a>
+                <a href="#logout-instance" class="sidebar-link">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                    <span class="method-badge method-delete">DELETE</span>
+                </a>
+                <a href="#delete-instance" class="sidebar-link">
+                    <i class="fas fa-trash"></i> Deletar
+                    <span class="method-badge method-delete">DELETE</span>
+                </a>
+                <a href="#pair-phone" class="sidebar-link">
+                    <i class="fas fa-mobile-alt"></i> Pairing Code
+                    <span class="method-badge method-post">POST</span>
+                </a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Mensagens</div>
+                <a href="#send-text" class="sidebar-link">
+                    <i class="fas fa-comment"></i> Texto
+                    <span class="method-badge method-post">POST</span>
+                </a>
+                <a href="#send-media" class="sidebar-link">
+                    <i class="fas fa-image"></i> Mídia
+                    <span class="method-badge method-post">POST</span>
+                </a>
+                <a href="#send-audio" class="sidebar-link">
+                    <i class="fas fa-microphone"></i> Áudio
+                    <span class="method-badge method-post">POST</span>
+                </a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Grupos</div>
+                <a href="#list-groups" class="sidebar-link">
+                    <i class="fas fa-users"></i> Listar
+                    <span class="method-badge method-get">GET</span>
+                </a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Utilitários</div>
+                <a href="#health" class="sidebar-link">
+                    <i class="fas fa-heartbeat"></i> Health
+                    <span class="method-badge method-get">GET</span>
+                </a>
+                <a href="#info" class="sidebar-link">
+                    <i class="fas fa-circle-info"></i> Info
+                    <span class="method-badge method-get">GET</span>
+                </a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-title">Referências</div>
+                <a href="https://github.com/automacoescomerciaisintegradas/iau2-api" target="_blank" class="sidebar-link">
+                    <i class="fab fa-github"></i> iau2-api
+                </a>
+                <a href="https://github.com/tulir/whatsmeow" target="_blank" class="sidebar-link">
+                    <i class="fab fa-github"></i> whatsmeow
+                </a>
+                <a href="https://pkg.go.dev/github.com/go-whatsapp/whatsmeow" target="_blank" class="sidebar-link">
+                    <i class="fas fa-book"></i> pkg.go.dev
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Header -->
+            <header class="header" id="overview">
+    
+
+                <h1>API GO IAU2</h1>
+                <p>Sistema completo de gestão e automação para WhatsApp com whatsmeow</p>
+                <div class="badges">
+                    <a href="https://github.com/automacoescomerciaisintegradas/iau2-api" target="_blank" class="badge">
+                        <i class="fab fa-github"></i> iau2-api
+                    </a>
+                    <a href="https://github.com/tulir/whatsmeow" target="_blank" class="badge">
+                        <i class="fab fa-github"></i> whatsmeow
+                    </a>
+                    <a href="https://pkg.go.dev/github.com/go-whatsapp/whatsmeow" target="_blank" class="badge">
+                        <i class="fas fa-book"></i> pkg.go.dev
+                    </a>
+                    <a href="https://github.com/Iheringb/whatsmeow-pt-BR" target="_blank" class="badge">
+                        <i class="fab fa-github"></i> whatsmeow-pt-BR
+                    </a>
+                    <a href="https://mau.dev/tulir/whatsmeow" target="_blank" class="badge">
+                        <i class="fas fa-code"></i> mau.dev
+                    </a>
+                </div>
+            </header>
+
+            <!-- References -->
+            <div class="references">
+                <h3><i class="fas fa-link"></i> Referências Oficiais</h3>
+                <div class="reference-grid">
+                    <a href="https://github.com/automacoescomerciaisintegradas/iau2-api" target="_blank" class="reference-item">
+                        <i class="fab fa-github"></i> Repositório Principal
+                    </a>
+                    <a href="https://pkg.go.dev/github.com/go-whatsapp/whatsmeow" target="_blank" class="reference-item">
+                        <i class="fas fa-book"></i> WhatsMeow Docs
+                    </a>
+                    <a href="https://github.com/tulir/whatsmeow" target="_blank" class="reference-item">
+                        <i class="fab fa-github"></i> tulir/whatsmeow
+                    </a>
+                    <a href="https://github.com/Iheringb/whatsmeow-pt-BR" target="_blank" class="reference-item">
+                        <i class="fas fa-language"></i> Documentação PT-BR
+                    </a>
+                    <a href="https://mau.dev/tulir/whatsmeow" target="_blank" class="reference-item">
+                        <i class="fas fa-code"></i> mau.dev/tulir
+                    </a>
+                </div>
+            </div>
+
+            <!-- Overview -->
+            <section id="overview-section">
+                <h2><i class="fas fa-info-circle"></i> Visão Geral</h2>
+                <p>
+                    API IAU2 é um gateway completo e moderno para automação de WhatsApp, desenvolvido em Go com integração 
+                    à biblioteca <strong>WhatsMeow</strong>. Fornece gerenciamento de múltiplas instâncias, envio de mensagens, 
+                    gerenciamento de grupos e muito mais.
+                </p>
+
+                <h3>🏗️ Arquitetura</h3>
+                <ul>
+                    <li><strong>API Go</strong> - Servidor gateway principal (porta 3005)</li>
+                    <li><strong>WhatsMeow</strong> - Implementação em Go do protocolo WhatsApp Web</li>
+                    <li><strong>SQLite</strong> - Persistência de instâncias e sessões</li>
+                    <li><strong>HTTP REST</strong> - Interface moderna e escalável</li>
+                </ul>
+
+                <div class="alert alert-info">
+                    <i class="fas fa-server"></i>
+                    <div>
+                        <strong>Environment</strong><br>
+                        API Gateway: <code>http://localhost:3005</code><br>
+                        Database: SQLite local (<code>data.db</code>, <code>sessions.db</code>)
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Start -->
+            <section id="quickstart">
+                <h2><i class="fas fa-rocket"></i> Quick Start</h2>
+
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        <strong>Iniciando</strong><br>
+                        Execute <code>go run ./cmd/api-iau2</code> e acesse <code>http://localhost:3005</code>
+                    </div>
+                </div>
+
+                <h3>1. Verificar Saúde da API</h3>
+                <div class="code-header">
+                    <span>cURL</span>
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i></button>
+                </div>
+                <pre><code>curl -s http://localhost:3005/healthz | jq</code></pre>
+
+                <h3>2. Listar Instâncias</h3>
+                <div class="code-header">
+                    <span>cURL</span>
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i></button>
+                </div>
+                <pre><code>curl -s http://localhost:3005/v1/instance/fetchInstances | jq</code></pre>
+
+                <h3>3. Criar Instância</h3>
+                <div class="code-header">
+                    <span>cURL</span>
+                    <button class="copy-btn" onclick="copyCode(this)"><i class="fas fa-copy"></i></button>
+                </div>
+                <pre><code>curl -X POST http://localhost:3005/v1/instance/create \
+  -H "Content-Type: application/json" \
+  -d '{
+    "instanceName": "my-whatsapp"
+  }'</code></pre>
+
+                <h3>4. Verificar Status</h3>
+                <pre><code>curl -s http://localhost:3005/v1/instance/connectionState/my-whatsapp | jq</code></pre>
+            </section>
+
+            <!-- Base URL -->
+            <section id="base-url">
+                <h2><i class="fas fa-globe"></i> Base URL</h2>
+                <div class="alert alert-info">
+                    <i class="fas fa-url"></i>
+                    <div>
+                        <strong>URL Base</strong><br>
+                        <code>http://localhost:3005</code><br>
+                        Em produção: <code>https://api.automacoescomerciais.com.br</code>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Instâncias -->
+            <section id="instances">
+                <h2><i class="fas fa-layer-group"></i> Instâncias</h2>
+
+                <!-- Listar -->
+                <div class="endpoint" id="list-instances">
+                    <div class="endpoint-header">
+                        <span class="endpoint-method method-get">GET</span>
+                        <span class="endpoint-path">/v1/instance/fetchInstances</span>
+                    </div>
+                    <div class="endpoint-body">
+                        <p class="endpoint-desc">Lista todas as instâncias WhatsApp registradas no banco de dados.</p>
+
+                        <h3>Resposta Sucesso</h3>
+                        <pre><code>{
+  "instances": [
+    {
+      "id": 1,
+      "instanceName": "default",
+      "status": "connected",
+      "phoneNumber": "5588999999999",
+      "createdAt": "2025-01-09T12:00:00Z",
+      "updatedAt": "2025-01-09T12:00:00Z"
+    }
+  ]
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- Criar -->
+                <div class="endpoint" id="create-instance">
+                    <div class="endpoint-header">
+                        <span class="endpoint-method method-post">POST</span>
+                        <span class="endpoint-path">/v1/instance/create</span>
+                    </div>
+                    <div class="endpoint-body">
+                        <p class="endpoint-desc">Cria uma nova instância WhatsApp.</p>
+
+                        <h3>Request Body</h3>
+                        <table class="params-table">
+                            <thead>
+                                <tr>
+                                    <th>Campo</th>
+                                    <th>Tipo</th>
+                                    <th>Descrição</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="param-name">instanceName</span></td>
+                                    <td><span class="param-type">string</span></td>
+                                    <td>Nome único da instância <span class="required">*</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h3>Exemplo</h3>
+                        <pre><code>{
+  "instanceName": "vendas-2025"
+}</code></pre>
+
+                        <h3>Resposta Sucesso (201)</h3>
+                        <pre><code>{
+  "id": 2,
+  "instanceName": "vendas-2025",
+  "status": "disconnected",
+  "createdAt": "2025-01-09T12:00:00Z"
+}</code></pre>
+
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <div>
+                                <strong>Erro 409</strong> - Instância já existe
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Connection State -->
+                <div class="endpoint" id="connection-state">
+                    <div class="endpoint-header">
+                        <span class="endpoint-method method-get">GET</span>
+                        <span class="endpoint-path">/v1/instance/connectionState/{instanceName}</span>
+                    </div>
+                    <div class="endpoint-body">
+                        <p class="endpoint-desc">Verifica o status de conexão atual de uma instância.</p>
+
+                        <table class="params-table">
+                            <thead>
+                                <tr>
+                                    <th>Parâmetro</th>
+                                    <th>Tipo</th>
+                                    <th>Descrição</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="param-name">instanceName</span></td>
+                                    <td><span class="param-type">string</span></td>
+                                    <td>Nome da instância (path parameter) <span class="required">*</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h3>Exemplo</h3>
+                        <pre><code>curl http://localhost:3005/v1/instance/connectionState/vendas-2025</code></pre>
+
+                        <h3>Resposta</h3>
+                        <pre><code>{
+  "instance": {
+    "id": 2,
+    "instanceName": "vendas-2025",
+    "status": "connected",
+    "phoneNumber": "5588999999999"
+  }
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- Logout -->
+                <div class="endpoint" id="logout-instance">
+                    <div class="endpoint-header">
+                        <span class="endpoint-method method-delete">DELETE</span>
+                        <span class="endpoint-path">/v1/instance/logout/{instanceName}</span>
+                    </div>
+                    <div class="endpoint-body">
+                        <p class="endpoint-desc">Desconecta a instância do WhatsApp (Logout).</p>
+                        <p>Mantém a instância no banco, mas desconecta a sessão.</p>
+
+                        <h3>Exemplo</h3>
+                        <pre><code>curl -X DELETE http://localhost:3005/v1/instance/logout/vendas-2025</code></pre>
+                    </div>
+                </div>
+
+                <!-- Delete -->
+                <div class="endpoint" id="delete-instance">
+                    <div class="endpoint-header">
+                        <span class="endpoint-method method-delete">DELETE</span>
+                        <span class="endpoint-path">/v1/instance/delete/{instanceName}</span>
+                    </div>
+                    <div class="endpoint-body">
+                        <p class="endpoint-desc">Remove a instância permanentemente do banco de dados.</p>
+                        <p><strong>Atenção:</strong> Esta ação não pode ser desfeita.</p>
+                    </div>
+                </div>
+
+                <!-- Pairing Code -->
+                <div class="endpoint" id="pair-phone">
+                    <div class="endpoint-header">
+                        <span class="endpoint-method method-post">POST</span>
+                        <span class="endpoint-path">/api/instance/pairPhone/{instanceName}</span>
+                    </div>
+                    <div class="endpoint-body">
+                        <p class="endpoint-desc">Solicita um código de pareamento (Pairing Code) para conectar sem usar QR Code.</p>
+
+                        <table class="params-table">
+                            <thead>
+                                <tr>
+                                    <th>Campo</th>
+                                    <th>Tipo</th>
+                                    <th>Descrição</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="param-name">phoneNumber</span></td>
+                                    <td><span class="param-type">string</span></td>
+                                    <td>Número WhatsApp com código de país <span class="required">*</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h3>Exemplo</h3>
+                        <pre><code>{
+  "phoneNumber": "5588999999999"
+}</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Mensagens -->
+            <section id="messages">
+                <h2><i class="fas fa-message"></i> Mensagens</h2>
+
+                <!-- Texto -->
+                <div class="endpoint" id="send-text">
+                    <div class="endpoint-header">
+                        <span class="endpoint-method method-post">POST</span>
+                        <span class="endpoint-path">/v1/message/sendText/{instanceName}</span>
+                    </div>
+                    <div class="endpoint-body">
+                        <p class="endpoint-desc">Envia uma mensagem de texto para um contato ou grupo.</p>
+
+                        <table class="params-table">
+                            <thead>
+                                <tr>
+                                    <th>Campo</th>
+                                    <th>Tipo</th>
+                                    <th>Descrição</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="param-name">to</span></td>
+                                    <td><span class="param-type">string</span></td>
+                                    <td>Número ou ID do grupo <span class="required">*</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="param-name">text</span></td>
+                                    <td><span class="param-type">string</span></td>
+                                    <td>Conteúdo da mensagem <span class="required">*</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h3>Exemplo</h3>
+                        <pre><code>{
+  "to": "5588999999999",
+  "text": "Olá! Esta é uma mensagem da API IAU2 🐱"
+}</code></pre>
+
+                        <div class="tabs">
+                            <button class="tab active" onclick="showTab(this, 'curl-text')">cURL</button>
+                            <button class="tab" onclick="showTab(this, 'js-text')">JavaScript</button>
+                            <button class="tab" onclick="showTab(this, 'python-text')">Python</button>
+                        </div>
+
+                        <div id="curl-text" class="tab-content active">
+                            <pre><code>curl -X POST http://localhost:3005/v1/message/sendText/vendas-2025 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "to": "5588999999999",
+    "text": "Olá!"
+  }'</code></pre>
+                        </div>
+
+                        <div id="js-text" class="tab-content">
+                            <pre><code>const response = await fetch('http://localhost:3005/v1/message/sendText/vendas-2025', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    to: '5588999999999',
+    text: 'Olá!'
+  })
+});
+const data = await response.json();
+console.log(data);</code></pre>
+                        </div>
+
+                        <div id="python-text" class="tab-content">
+                            <pre><code>import requests
+
+response = requests.post(
+    'http://localhost:3005/v1/message/sendText/vendas-2025',
+    json={
+        'to': '5588999999999',
+        'text': 'Olá!'
+    }
+)
+print(response.json())</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mídia -->
+                <div class="endpoint" id="send-media">
+                    <div class="endpoint-header">
+                        <span class="endpoint-method method-post">POST</span>
+                        <span class="endpoint-path">/v1/message/sendMedia/{instanceName}</span>
+                    </div>
+                    <div class="endpoint-body">
+                        <p class="endpoint-desc">Envia imagens, vídeos, documentos e outros arquivos de mídia.</p>
+
+                        <table class="params-table">
+                            <thead>
+                                <tr>
+                                    <th>Campo</th>
+                                    <th>Tipo</th>
+                                    <th>Descrição</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="param-name">to</span></td>
+                                    <td><span class="param-type">string</span></td>
+                                    <td>Destinatário <span class="required">*</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="param-name">mediaUrl</span></td>
+                                    <td><span class="param-type">string</span></td>
+                                    <td>URL ou base64 da mídia <span class="required">*</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="param-name">mediaType</span></td>
+                                    <td><span class="param-type">string</span></td>
+                                    <td>image, video, audio, document</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="param-name">caption</span></td>
+                                    <td><span class="param-type">string</span></td>
+                                    <td>Legenda opcional</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Áudio -->
+                <div class="endpoint" id="send-audio">
+                    <div class="endpoint-header">
+                        <span class="endpoint-method method-post">POST</span>
+                        <span class="endpoint-path">/v1/message/sendWhatsAppAudio/{instanceName}</span>
+                    </div>
+                    <div class="endpoint-body">
+                        <p class="endpoint-desc">Envia mensagens de áudio (notas de voz).</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Grupos -->
+            <section id="groups">
+                <h2><i class="fas fa-users"></i> Grupos</h2>
+
+                <div class="endpoint" id="list-groups">
+                    <div class="endpoint-header">
+                        <span class="endpoint-method method-get">GET</span>
+                        <span class="endpoint-path">/v1/group/list/{instanceName}</span>
+                    </div>
+                    <div class="endpoint-body">
+                        <p class="endpoint-desc">Lista todos os grupos da instância.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Utilitários -->
+            <section id="utilities">
+                <h2><i class="fas fa-wrench"></i> Utilitários</h2>
+
+                <!-- Health -->
+                <div class="endpoint" id="health">
+                    <div class="endpoint-header">
+                        <span class="endpoint-method method-get">GET</span>
+                        <span class="endpoint-path">/healthz</span>
+                    </div>
+                    <div class="endpoint-body">
+                        <p class="endpoint-desc">Verifica a saúde da API e do banco de dados.</p>
+
+                        <h3>Resposta</h3>
+                        <pre><code>{
+  "ok": true,
+  "service": "api-iau2",
+  "status": "ok",
+  "db": "ok"
+}</code></pre>
+                    </div>
+                </div>
+
+                <!-- Info -->
+                <div class="endpoint" id="info">
+                    <div class="endpoint-header">
+                        <span class="endpoint-method method-get">GET</span>
+                        <span class="endpoint-path">/api/info</span>
+                    </div>
+                    <div class="endpoint-body">
+                        <p class="endpoint-desc">Retorna informações sobre a API e seus bancos de dados.</p>
+
+                        <h3>Resposta</h3>
+                        <pre><code>{
+  "name": "api-iau2",
+  "publicUrl": "http://localhost:3005",
+  "dbPath": "./artifacts/data.db",
+  "sessionsDbPath": "./artifacts/sessions.db",
+  "startedAt": "2025-01-09T12:00:00Z"
+}</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Códigos de Erro -->
+            <section id="errors">
+                <h2><i class="fas fa-exclamation-circle"></i> Códigos de Erro</h2>
+
+                <table class="params-table">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Descrição</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="param-type">200</span></td>
+                            <td>Sucesso</td>
+                        </tr>
+                        <tr>
+                            <td><span class="param-type">201</span></td>
+                            <td>Recurso criado com sucesso</td>
+                        </tr>
+                        <tr>
+                            <td><span class="param-type">400</span></td>
+                            <td>Requisição inválida</td>
+                        </tr>
+                        <tr>
+                            <td><span class="param-type">404</span></td>
+                            <td>Recurso não encontrado</td>
+                        </tr>
+                        <tr>
+                            <td><span class="param-type">409</span></td>
+                            <td>Conflito (ex: instância já existe)</td>
+                        </tr>
+                        <tr>
+                            <td><span class="param-type">500</span></td>
+                            <td>Erro interno do servidor</td>
+                        </tr>
+                        <tr>
+                            <td><span class="param-type">503</span></td>
+                            <td>Serviço indisponível</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- WhatsMeow Info -->
+            <section id="whatsmeow">
+                <h2><i class="fab fa-golang"></i> Sobre WhatsMeow</h2>
+                <p>
+                    WhatsMeow é uma biblioteca Go que implementa o protocolo WhatsApp Web, permitindo automação 
+                    e integração com WhatsApp de forma programática. A API IAU2 utiliza WhatsMeow como base para 
+                    comunicação confiável com o WhatsApp.
+                </p>
+
+                <h3>Características</h3>
+                <ul>
+                    <li>Suporte a múltiplas sessões simultâneas</li>
+                    <li>Envio e recebimento de mensagens em tempo real</li>
+                    <li>Suporte a todos os tipos de mídia (imagem, vídeo, áudio, documento)</li>
+                    <li>Gerenciamento de grupos</li>
+                    <li>Criptografia end-to-end</li>
+                    <li>Implementação em linguagem Go (performática e escalável)</li>
+                </ul>
+
+                <h3>Referências</h3>
+                <ul>
+                    <li><a href="https://pkg.go.dev/github.com/go-whatsapp/whatsmeow" target="_blank" style="color: var(--accent-blue);">pkg.go.dev - WhatsMeow Documentation</a></li>
+                    <li><a href="https://github.com/tulir/whatsmeow" target="_blank" style="color: var(--accent-blue);">GitHub - tulir/whatsmeow</a></li>
+                    <li><a href="https://github.com/Iheringb/whatsmeow-pt-BR" target="_blank" style="color: var(--accent-blue);">GitHub - whatsmeow-pt-BR (Documentação em Português)</a></li>
+                    <li><a href="https://mau.dev/tulir/whatsmeow" target="_blank" style="color: var(--accent-blue);">mau.dev - WhatsMeow Repository</a></li>
+                </ul>
+            </section>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <div>
+                    <p>API IAU2 © 2025 - Desenvolvido com ❤️ para automação WhatsApp</p>
+                </div>
+                <div style="display: flex; gap: 20px;">
+                    <a href="https://github.com/automacoescomerciaisintegradas/iau2-api" target="_blank">
+                        <i class="fab fa-github"></i> GitHub
+                    </a>
+                    <a href="#overview">
+                        <i class="fas fa-arrow-up"></i> Voltar ao topo
+                    </a>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>
+        hljs.highlightAll();
+
+        function showTab(btn, tabId) {
+            const parent = btn.closest('.endpoint-body');
+            parent.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            parent.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        function copyCode(btn) {
+            const code = btn.closest('.code-header').nextElementSibling.querySelector('code').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                btn.innerHTML = '<i class="fas fa-check"></i>';
+                setTimeout(() => btn.innerHTML = '<i class="fas fa-copy"></i>', 2000);
+            });
+        }
+
+        const sections = document.querySelectorAll('section[id]');
+        const sidebarLinks = document.querySelectorAll('.sidebar-link');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const top = section.offsetTop - 200;
+                if (scrollY >= top) current = section.getAttribute('id');
+            });
+
+            sidebarLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

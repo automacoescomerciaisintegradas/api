@@ -1,0 +1,18 @@
+[Unit]
+Description=API iau2 web server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/api-iau2
+EnvironmentFile=-/root/api-iau2/deploy/api-iau2.env
+ExecStart=/root/api-iau2/bin/api-iau2
+Restart=always
+RestartSec=3
+StandardOutput=append:/tmp/api-iau2.log
+StandardError=append:/tmp/api-iau2.log
+
+[Install]
+WantedBy=multi-user.target

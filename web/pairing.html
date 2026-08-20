@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conectar WhatsApp - IAU2 API</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            background:
+                radial-gradient(900px 500px at 12% 8%, rgba(16, 185, 129, 0.14), transparent 60%),
+                radial-gradient(800px 500px at 88% 90%, rgba(6, 182, 212, 0.1), transparent 55%),
+                linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            background-attachment: fixed;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: white;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .pairing-container {
+            max-width: 650px;
+            width: 100%;
+        }
+
+        .pairing-card {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 26px;
+            padding: 42px;
+            box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(16, 185, 129, 0.22);
+        }
+
+        .pairing-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .pairing-header h1 {
+            color: #10b981;
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(1.6rem, 4vw, 2.1rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .pairing-header p {
+            color: #94a3b8;
+            font-size: 0.95rem;
+        }
+
+        .method-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 32px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 6px;
+            border-radius: 12px;
+        }
+
+        .method-tab {
+            flex: 1;
+            padding: 14px;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            color: #94a3b8;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .method-tab:hover {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+
+        .method-tab.active {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+        }
+
+        .method-tab:focus-visible,
+        .btn-custom:focus-visible,
+        .form-group input:focus-visible,
+        .back-button a:focus-visible {
+            outline: 2px solid #10b981;
+            outline-offset: 2px;
+        }
+
+        .method-content {
+            display: none;
+        }
+
+        .method-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-custom {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #10b981;
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #e2e8f0;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 16px 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1.1rem;
+            text-align: center;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #64748b;
+        }
+
+        .helper-text {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        .helper-text.warning {
+            color: #fbbf24;
+        }
+
+        .btn-group-custom {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .btn-custom {
+            flex: 1;
+            padding: 16px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-custom:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-primary-custom:hover:not(:disabled) {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-danger-custom {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+        .btn-danger-custom:hover:not(:disabled) {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .code-display {
+            background: rgba(16, 185, 129, 0.1);
+            border: 2px dashed #10b981;
+            border-radius: 16px;
+            padding: 32px;
+            text-align: center;
+            margin: 24px 0;
+            display: none;
+        }
+
+        .code-display.show {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .code-display h6 {
+            color: #94a3b8;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .pairing-code {
+            font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+            font-size: clamp(2.2rem, 7vw, 3rem);
+            color: #10b981;
+            letter-spacing: 0.18em;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            text-shadow: 0 0 24px rgba(16, 185, 129, 0.5);
+            margin: 16px 0;
+        }
+
+        .qr-display {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            display: inline-block;
+            margin: 20px 0;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .qr-display img {
+            display: block;
+            width: 300px;
+            height: 300px;
+            border-radius: 8px;
+        }
+
+        .instructions {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 24px;
+        }
+
+        .instructions h6 {
+            color: #10b981;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .instructions ol {
+            color: #94a3b8;
+            padding-left: 20px;
+            margin: 0;
+            line-height: 1.8;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+
+        .instructions strong {
+            color: #e2e8f0;
+        }
+
+        .status-message {
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin-top: 16px;
+            display: none;
+            font-size: 0.9rem;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .status-message.show {
+            display: block;
+        }
+
+        .status-message.success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #10b981;
+        }
+
+        .status-message.error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+        }
+
+        .status-message.info {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: #3b82f6;
+        }
+
+        .back-button {
+            text-align: center;
+            margin-top: 32px;
+        }
+
+        .back-button a {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-button a:hover {
+            color: #10b981;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (max-width: 576px) {
+            .pairing-card {
+                padding: 26px 22px;
+                border-radius: 18px;
+            }
+
+            .pairing-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .pairing-code {
+                font-size: 2rem;
+                letter-spacing: 6px;
+            }
+
+            .qr-display img {
+                width: 250px;
+                height: 250px;
+            }
+
+            .btn-group-custom {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="pairing-container">
+        <div class="pairing-card">
+            <!-- Header -->
+            <div class="pairing-header">
+                <h1>
+                    <i class="fab fa-whatsapp"></i>
+                    Conectar WhatsApp
+                </h1>
+                <p>Pareamento por código</p>
+            </div>
+
+            <!-- Alert -->
+            <div class="alert-custom">
+                <i class="fas fa-check-circle"></i>
+                <span><strong>Método Recomendado:</strong> O pareamento por código é mais confiável e rápido!</span>
+            </div>
+
+            <!-- Phone Method -->
+            <div id="method-phone" class="method-content active" style="display:block;">
+                <div class="form-group">
+                    <label><i class="fas fa-phone me-2"></i> Número do WhatsApp Business</label>
+                    <input type="tel" id="phone-input" placeholder="5511999999999" maxlength="15">
+                    <div class="helper-text warning">
+                        <i class="fas fa-exclamation-triangle me-1"></i>
+                        Digite EXATAMENTE como aparece nas configurações do WhatsApp
+                    </div>
+                    <div class="helper-text">
+                        Se der "Inválido", tente SEM o 9 na frente (algumas linhas antigas)
+                    </div>
+                </div>
+
+                <div class="btn-group-custom">
+                    <button class="btn-custom btn-danger-custom" onclick="limparSessao()">
+                        <i class="fas fa-trash"></i> Limpar Sessão
+                    </button>
+                    <button class="btn-custom btn-primary-custom" id="btn-get-code" onclick="solicitarCodigo()">
+                        <i class="fas fa-key"></i> Obter Código
+                    </button>
+                </div>
+
+                <div id="code-display" class="code-display">
+                    <h6>Digite este código no seu celular:</h6>
+                    <div id="pairing-code" class="pairing-code">XXX-XXX</div>
+                    <small style="color: #64748b;">Código válido por 2 minutos</small>
+                </div>
+
+                <div class="instructions">
+                    <h6><i class="fas fa-list-ol"></i> Como conectar:</h6>
+                    <ol>
+                        <li>Abra o <strong>WhatsApp</strong> no seu celular</li>
+                        <li>Vá em <strong>Configurações</strong> → <strong>Aparelhos conectados</strong></li>
+                        <li>Toque em <strong>Conectar um aparelho</strong></li>
+                        <li>Toque em <strong>Conectar com número de telefone</strong></li>
+                        <li>Digite o código exibido acima</li>
+                    </ol>
+
+                    <div class="alert-custom"
+                        style="margin-top: 16px; background: rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.3); color: #fbbf24;">
+                        <i class="fas fa-lightbulb"></i>
+                        <div>
+                            <strong>Dicas:</strong><br>
+                            • O código expira em 2 minutos<br>
+                            • Se não funcionar, clique em "Limpar Sessão" primeiro<br>
+                            • Certifique-se de que o número está correto
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Messages -->
+            <div id="status-message" class="status-message"></div>
+
+            <!-- Back Button -->
+            <div class="back-button">
+                <a href="/connections">
+                    <i class="fas fa-arrow-left"></i> Voltar para Conexões
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "/api";
+        const urlParams = new URLSearchParams(window.location.search);
+        let INSTANCE = urlParams.get('instance') || "minha-instancia";
+        let pollingInterval = null;
+        function encodeInstance(name) { return encodeURIComponent((name || '').toString().trim()); }
+
+        function getAuthToken() {
+            return localStorage.getItem('authToken');
+        }
+
+        // Admin Auth Helper
+        function getAdminHeaders() {
+            return {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${getAuthToken()}`,
+                'x-admin-password': 'iau2-api-admin'
+            };
+        }
+
+        function requireAuthOrRedirect() {
+            const token = getAuthToken();
+            if (!token) {
+                const next = encodeURIComponent(window.location.pathname + window.location.search);
+                window.location.href = `/login.html?next=${next}`;
+                return null;
+            }
+            return token;
+        }
+
+        // Show/hide status
+        function showStatus(message, type = 'info') {
+            const statusEl = document.getElementById('status-message');
+            statusEl.textContent = message;
+            statusEl.className = `status-message show ${type}`;
+        }
+
+        function hideStatus() {
+            document.getElementById('status-message').className = 'status-message';
+        }
+
+        async function readResponseBody(response) {
+            const text = await response.text();
+            if (!text) return {};
+            try {
+                return JSON.parse(text);
+            } catch (e) {
+                return { raw: text };
+            }
+        }
+
+        async function clearSession(token) {
+            const response = await fetch(`${API_URL}/instance/logout/${encodeInstance(INSTANCE)}`, {
+                method: 'DELETE',
+                headers: getAdminHeaders()
+            });
+            if (!response.ok) {
+                const data = await readResponseBody(response);
+                throw new Error(data.message || data.error || data.raw || 'Falha ao limpar sessão');
+            }
+            return true;
+        }
+
+        // Clear session
+        async function limparSessao() {
+            const token = requireAuthOrRedirect();
+            if (!token) return;
+
+            showStatus('🔄 Limpando sessão antiga...', 'info');
+            try {
+                await clearSession(token);
+                showStatus('✅ Sessão limpa! Tente gerar o código agora.', 'success');
+            } catch (error) {
+                showStatus('❌ Erro ao limpar sessão: ' + error.message, 'error');
+            }
+        }
+
+        // Request pairing code
+        async function solicitarCodigo(retriedAfterClear = false) {
+            const token = requireAuthOrRedirect();
+            if (!token) return;
+
+            const phoneInput = document.getElementById('phone-input');
+            const btn = document.getElementById('btn-get-code');
+            const codeDisplay = document.getElementById('code-display');
+            const codeEl = document.getElementById('pairing-code');
+
+            const phone = phoneInput.value.replace(/\D/g, '');
+
+            if (phone.length < 10) {
+                showStatus('❌ Número inválido. Digite o número completo com DDD.', 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner me-2"></span> Solicitando...';
+            hideStatus();
+            codeDisplay.classList.remove('show');
+
+            try {
+                // Usa o endpoint do BFF Node para que o monitor de conexão seja iniciado
+                // e o alerta de segurança seja disparado ao conectar
+                const response = await fetch(`/api/instance/pairPhone/${encodeInstance(INSTANCE)}`, {
+                    method: 'POST',
+                    headers: getAdminHeaders(),
+                    body: JSON.stringify({ phoneNumber: phone })
+                });
+
+                const data = await readResponseBody(response);
+
+                if (response.ok && data.code) {
+                    showStatus('✅ Código gerado com sucesso!', 'success');
+
+                    const code = data.code.toUpperCase();
+                    const formatted = code.length === 8 ? code.slice(0, 4) + '-' + code.slice(4) : code;
+
+                    codeEl.textContent = formatted;
+                    codeDisplay.classList.add('show');
+
+                    startPolling();
+                } else {
+                    throw new Error(data.message || data.error || data.raw || 'Erro desconhecido');
+                }
+
+            } catch (error) {
+                console.error(error);
+                const raw = (error && error.message ? error.message : '').toLowerCase();
+                if (raw.includes('websocket disconnected')) {
+                    showStatus('❌ Conexão do WhatsApp oscilou durante o pareamento. Clique em "Limpar Sessão", aguarde 2 segundos e tente novamente.', 'error');
+                } else if (raw.includes('já possui uma conexão ativa') || raw.includes('sessão salva')) {
+                    if (!retriedAfterClear) {
+                        showStatus('⚠️ Sessão ativa detectada. Limpando e tentando novamente...', 'info');
+                        try {
+                            await clearSession(token);
+                            setTimeout(() => solicitarCodigo(true), 1200);
+                            return;
+                        } catch (clearError) {
+                            showStatus('⚠️ Esta instância já tem sessão. Clique em "Limpar Sessão" antes de gerar novo código.', 'error');
+                        }
+                    } else {
+                        showStatus('⚠️ Esta instância já tem sessão. Clique em "Limpar Sessão" antes de gerar novo código.', 'error');
+                    }
+                } else {
+                    showStatus('❌ Erro: ' + error.message, 'error');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-key"></i> Obter Código';
+            }
+        }
+
+        // Poll connection status
+        function startPolling() {
+            const token = getAuthToken();
+            if (!token) return;
+
+            if (pollingInterval) clearInterval(pollingInterval);
+
+            pollingInterval = setInterval(async () => {
+            try {
+                    const response = await fetch(`${API_URL}/instance/connectionState/${encodeInstance(INSTANCE)}`, {
+                        headers: getAdminHeaders()
+                    });
+                    const data = await readResponseBody(response);
+
+                    if (data.instance?.state === 'open' || data.state === 'open') {
+                        clearInterval(pollingInterval);
+                        showStatus('🎉 Conectado com sucesso! Redirecionando...', 'success');
+
+                        setTimeout(() => {
+                            window.location.href = '/connections';
+                        }, 2000);
+                    } else if (!response.ok) {
+                        console.error('Status check error:', data.message || data.error || data.raw || response.statusText);
+                    }
+                } catch (error) {
+                    console.error('Polling error:', error);
+                }
+            }, 3000);
+        }
+
+        // Cleanup
+        window.addEventListener('beforeunload', () => {
+            if (pollingInterval) clearInterval(pollingInterval);
+        });
+
+        // Check URL parameters
+        window.addEventListener('DOMContentLoaded', () => {
+            if (!requireAuthOrRedirect()) return;
+
+            document.getElementById('phone-input').focus();
+        });
+    </script>
+</body>
+
+</html>

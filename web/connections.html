@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conexões - IAU2 API</title>
+    <meta name="description" content="Gerencie suas conexões WhatsApp, Instagram e Facebook em um só lugar.">
+
+    <link rel="icon" type="image/jpeg" href="/assets/logo.jpg">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="/assets/css/design-system.css?v=2.0.0" rel="stylesheet">
+
+    <style>
+        /* ============ Premium Connections Page ============ */
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            font-family: var(--font-sans);
+            color: var(--text-color);
+        }
+
+        /* Slim app header (hidden inside the /manager iframe) */
+        .navbar-custom {
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .brand-lockup {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .brand-lockup img {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 4px 14px var(--primary-glow);
+        }
+
+        .brand-lockup .brand-name {
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 1.15rem;
+            letter-spacing: -0.02em;
+            color: var(--text-color);
+        }
+
+        .brand-lockup .brand-name span {
+            color: var(--primary-strong);
+        }
+
+        /* Hero / Page header */
+        .page-hero {
+            padding: 2.6rem 0 1.2rem;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--primary-strong);
+            background: rgba(37, 211, 102, 0.1);
+            border: 1px solid rgba(37, 211, 102, 0.22);
+            padding: 0.35rem 0.8rem;
+            border-radius: 999px;
+            margin-bottom: 0.9rem;
+        }
+
+        .page-hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            color: var(--text-color);
+            margin-bottom: 0.35rem;
+            text-wrap: balance;
+        }
+
+        .page-hero p.lead {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            max-width: 58ch;
+            margin-bottom: 0;
+        }
+
+        /* Primary action button */
+        .btn-primary {
+            background: linear-gradient(135deg, #25d366 0%, #059669 100%);
+            border: none;
+            color: #fff;
+            font-weight: 700;
+            border-radius: 14px;
+            padding: 0.85rem 1.4rem;
+            box-shadow: 0 8px 22px rgba(37, 211, 102, 0.28);
+            transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+            box-shadow: 0 14px 32px rgba(37, 211, 102, 0.34);
+            color: #fff;
+        }
+
+        .btn-primary:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* Stat cards */
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 1.4rem 1.5rem;
+            box-shadow: var(--shadow-card);
+            transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+            display: flex;
+            align-items: center;
+            gap: 1.1rem;
+        }
+
+        .stat-card::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent));
+            opacity: 0;
+            transition: opacity .25s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(37, 211, 102, 0.35);
+            box-shadow: 0 24px 48px rgba(15, 23, 42, 0.12);
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-icon {
+            width: 56px;
+            height: 56px;
+            min-width: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+        }
+
+        .stat-icon.online {
+            background: rgba(16, 185, 129, 0.12);
+            color: #059669;
+            box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.18);
+        }
+
+        .stat-icon.offline {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+            box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.16);
+        }
+
+        .stat-icon.total {
+            background: rgba(6, 182, 212, 0.1);
+            color: #0891b2;
+            box-shadow: inset 0 0 0 1px rgba(6, 182, 212, 0.18);
+        }
+
+        .stat-meta span {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 0.15rem;
+        }
+
+        .stat-meta strong {
+            font-family: var(--font-display);
+            font-size: 1.65rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-color);
+            font-variant-numeric: tabular-nums;
+            line-height: 1.1;
+        }
+
+        /* Main table card */
+        .panel-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 22px;
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+        }
+
+        .panel-card-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 1.3rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--surface-alt);
+        }
+
+        .panel-card-head h5 {
+            margin: 0;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            pointer-events: none;
+        }
+
+        .search-box input {
+            padding-left: 2.4rem;
+            min-width: 240px;
+            border-radius: 12px;
+        }
+
+        /* Table */
+        .table {
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        .table thead th {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            background: var(--surface-alt);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.95rem 1.2rem;
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            padding: 1.05rem 1.2rem;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        .table tbody tr {
+            transition: background-color .18s ease;
+        }
+
+        .table tbody tr:hover {
+            background: rgba(37, 211, 102, 0.05);
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .channel-chip {
+            width: 42px;
+            height: 42px;
+            min-width: 42px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.25);
+        }
+
+        .channel-chip.online {
+            background: linear-gradient(135deg, #25d366, #059669);
+        }
+
+        .channel-chip.offline {
+            background: linear-gradient(135deg, #9ca3af, #6b7280);
+        }
+
+        .instance-name {
+            font-weight: 700;
+            color: var(--text-color);
+            font-size: 0.95rem;
+        }
+
+        .instance-sub {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+        }
+
+        /* Status pill */
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 0.4rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .status-pill .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .status-pill.online {
+            background: rgba(16, 185, 129, 0.12);
+            color: #047857;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+        }
+
+        .status-pill.online .dot {
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+
+        .status-pill.offline {
+            background: rgba(239, 68, 68, 0.1);
+            color: #b91c1c;
+            border: 1px solid rgba(239, 68, 68, 0.22);
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
+        }
+
+        .updated-at {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        /* Action buttons */
+        .btn-action {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            transition: all .2s ease;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-action.connect:hover {
+            color: #fff;
+            background: #10b981;
+            border-color: #10b981;
+            box-shadow: 0 8px 18px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-action.disconnect:hover {
+            color: #f59e0b;
+            border-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.08);
+        }
+
+        .btn-action.delete:hover {
+            color: #fff;
+            background: #ef4444;
+            border-color: #ef4444;
+            box-shadow: 0 8px 18px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Skeleton loading */
+        .skeleton-row td {
+            padding: 1.05rem 1.2rem;
+        }
+
+        .skeleton {
+            position: relative;
+            overflow: hidden;
+            background: var(--surface-alt);
+            border-radius: 8px;
+        }
+
+        .skeleton::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            transform: translateX(-100%);
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+            animation: shimmer 1.4s infinite;
+        }
+
+        @keyframes shimmer {
+            100% { transform: translateX(100%); }
+        }
+
+        /* Empty state */
+        .empty-state {
+            padding: 4rem 1.5rem;
+            text-align: center;
+        }
+
+        .empty-state .empty-icon {
+            width: 84px;
+            height: 84px;
+            margin: 0 auto 1.4rem;
+            border-radius: 26px;
+            background: linear-gradient(135deg, rgba(37, 211, 102, 0.14), rgba(6, 182, 212, 0.12));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--primary-strong);
+            border: 1px solid rgba(37, 211, 102, 0.2);
+        }
+
+        .empty-state h5 {
+            font-family: var(--font-display);
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 0.4rem;
+        }
+
+        .empty-state p {
+            color: var(--text-secondary);
+            max-width: 40ch;
+            margin: 0 auto 1.4rem;
+            font-size: 0.92rem;
+        }
+
+        /* Modals */
+        .modal-content {
+            border: 1px solid var(--border-color);
+            border-radius: 22px;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.25rem 1.5rem;
+        }
+
+        .modal-header .modal-title {
+            font-family: var(--font-display);
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            border-top: 1px solid var(--border-color);
+            padding: 1rem 1.5rem;
+        }
+
+        .channel-option {
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            background: var(--card-bg);
+            text-align: left;
+            padding: 1.1rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all .2s ease;
+            width: 100%;
+        }
+
+        .channel-option:hover {
+            border-color: var(--primary-color);
+            background: rgba(37, 211, 102, 0.05);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+        }
+
+        .channel-option .option-icon {
+            width: 52px;
+            height: 52px;
+            min-width: 52px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: #fff;
+        }
+
+        .channel-option .option-icon.whats {
+            background: linear-gradient(135deg, #25d366, #059669);
+        }
+
+        .channel-option .option-icon.meta {
+            background: linear-gradient(135deg, #1877f2, #0b5fd0);
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-color);
+        }
+
+        .alert-custom {
+            border-radius: 14px;
+            border: 1px solid rgba(6, 182, 212, 0.22);
+            background: rgba(6, 182, 212, 0.07);
+            color: #0e7490;
+        }
+
+        /* QR area */
+        #qr-container {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 0.9rem;
+            display: inline-block;
+        }
+
+        #qr-container img, #qr-container canvas {
+            border-radius: 10px;
+            display: block;
+            width: 280px;
+            height: 280px;
+        }
+
+        /* Toast */
+        .toast-stack {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+
+        .toast-item {
+            pointer-events: auto;
+            min-width: 300px;
+            max-width: 380px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 0.9rem 1.1rem;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-color);
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity .25s ease, transform .25s ease;
+        }
+
+        .toast-item.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast-item i {
+            font-size: 1.05rem;
+        }
+
+        .toast-item.success i { color: #10b981; }
+        .toast-item.error i { color: #ef4444; }
+        .toast-item.info i { color: #0891b2; }
+
+        /* Responsive */
+        @media (max-width: 767px) {
+            .page-hero {
+                padding: 1.8rem 0 1rem;
+            }
+
+            .stat-card {
+                padding: 1.1rem;
+            }
+
+            .panel-card-head {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-box input {
+                min-width: 0;
+                width: 100%;
+            }
+
+            .table-responsive {
+                border-radius: 0;
+            }
+
+            .toast-stack {
+                left: 16px;
+                right: 16px;
+            }
+
+            .toast-item {
+                min-width: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Slim App Header (hidden inside /manager iframe) -->
+    <nav class="navbar-custom py-2">
+        <div class="responsive-container d-flex align-items-center justify-content-between py-1">
+            <a href="/manager" class="brand-lockup">
+                <img src="/assets/logo.jpg" alt="Logo IAU2" onerror="this.style.display='none'">
+                <span class="brand-name">API <span>iau2</span></span>
+            </a>
+            <div class="d-flex align-items-center gap-2">
+                <a href="/manager" class="btn btn-outline btn-sm d-none d-sm-inline-flex">
+                    <i class="fas fa-arrow-left me-2"></i> Painel
+                </a>
+                <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalChoice">
+                    <i class="fas fa-plus me-2"></i> Nova Conexão
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="responsive-container">
+        <!-- Page Hero -->
+        <header class="page-hero d-flex flex-wrap align-items-end justify-content-between gap-3">
+            <div>
+                <span class="eyebrow"><i class="fas fa-bolt"></i> Operação WhatsApp</span>
+                <h1>Conexões e Instâncias</h1>
+                <p class="lead">Conecte seus canais de WhatsApp, Instagram ou Facebook e acompanhe o status em tempo real.</p>
+            </div>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalChoice">
+                <i class="fas fa-plus me-2"></i> Nova Conexão
+            </button>
+        </header>
+
+        <!-- Stat Cards -->
+        <div class="row g-3 g-lg-4 mb-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-icon online"><i class="fas fa-check-circle"></i></div>
+                    <div class="stat-meta">
+                        <span>Online</span>
+                        <strong id="count-online">0</strong>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-icon offline"><i class="fas fa-exclamation-triangle"></i></div>
+                    <div class="stat-meta">
+                        <span>Desconectado</span>
+                        <strong id="count-offline">0</strong>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-icon total"><i class="fas fa-layer-group"></i></div>
+                    <div class="stat-meta">
+                        <span>Total</span>
+                        <strong id="count-total">0</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instances Table -->
+        <section class="panel-card mb-5">
+            <div class="panel-card-head">
+                <h5><i class="fas fa-server text-success"></i> Instâncias ativas</h5>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="instance-search" class="form-control" placeholder="Buscar instância..." aria-label="Buscar instância">
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="ps-4">Canal</th>
+                            <th scope="col">Nome da Sessão</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Última Atividade</th>
+                            <th scope="col" class="text-end pe-4">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="instances-table-body">
+                        <tr class="skeleton-row">
+                            <td colspan="5">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="skeleton" style="width:42px;height:42px;border-radius:13px;"></div>
+                                    <div style="flex:1">
+                                        <div class="skeleton mb-2" style="width:55%;height:14px;"></div>
+                                        <div class="skeleton" style="width:32%;height:11px;"></div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="skeleton-row">
+                            <td colspan="5">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="skeleton" style="width:42px;height:42px;border-radius:13px;"></div>
+                                    <div style="flex:1">
+                                        <div class="skeleton mb-2" style="width:48%;height:14px;"></div>
+                                        <div class="skeleton" style="width:28%;height:11px;"></div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="skeleton-row">
+                            <td colspan="5">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="skeleton" style="width:42px;height:42px;border-radius:13px;"></div>
+                                    <div style="flex:1">
+                                        <div class="skeleton mb-2" style="width:62%;height:14px;"></div>
+                                        <div class="skeleton" style="width:36%;height:11px;"></div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- Toast Stack -->
+    <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+    <!-- Modal: Choice -->
+    <div class="modal fade" id="modalChoice" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title"><i class="fas fa-plus-circle text-success me-2"></i> Nova conexão</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="text-muted mb-4">Selecione qual plataforma você deseja integrar agora.</p>
+                    <div class="d-grid gap-3">
+                        <button class="channel-option" onclick="openQrModal()">
+                            <div class="option-icon whats"><i class="fab fa-whatsapp"></i></div>
+                            <div>
+                                <h6 class="mb-0 fw-bold text-dark">WhatsApp (Código)</h6>
+                                <small class="text-muted">Conexão via código (método estável)</small>
+                            </div>
+                            <i class="fas fa-chevron-right ms-auto text-muted"></i>
+                        </button>
+                        <button class="channel-option" onclick="openMetaModal()">
+                            <div class="option-icon meta"><i class="fab fa-facebook"></i></div>
+                            <div>
+                                <h6 class="mb-0 fw-bold text-dark">Facebook / Instagram</h6>
+                                <small class="text-muted">API oficial (Meta Developers)</small>
+                            </div>
+                            <i class="fas fa-chevron-right ms-auto text-muted"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: New Instance Settings -->
+    <div class="modal fade" id="modalNewSettings" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title"><i class="fas fa-pen text-success me-2"></i> Nome da conexão</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label for="new-instance-name" class="form-label">Identificador da instância (sem espaços)</label>
+                        <input type="text" id="new-instance-name" class="form-control" placeholder="Ex: suporte_vendas">
+                    </div>
+                    <div class="alert-custom small d-flex align-items-center gap-2 mb-3">
+                        <i class="fas fa-key"></i>
+                        <span>Pareamento disponível apenas por código.</span>
+                    </div>
+                    <button class="btn btn-primary w-100 py-2 fw-bold" onclick="startNewInstance()">Continuar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: QR Code Display -->
+    <div class="modal fade" id="modalQR" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fab fa-whatsapp text-success me-2"></i> Escaneie o QR Code</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body text-center p-4">
+                    <div id="qr-container" class="mb-3">
+                        <div class="spinner-border text-success" role="status"></div>
+                    </div>
+                    <p class="mb-3 text-muted">Abra o WhatsApp no seu celular, vá em <strong class="text-dark">Aparelhos conectados → Conectar aparelho</strong>.</p>
+                    <div id="qr-status-alert" class="alert alert-info small">
+                        <i class="fas fa-spinner fa-spin me-2"></i> Aguardando leitura...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Meta API -->
+    <div class="modal fade" id="modalMeta" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fab fa-facebook text-primary me-2"></i> Configuração Meta API</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form onsubmit="saveMetaConfig(event)">
+                        <div class="mb-3">
+                            <label class="form-label">Token de acesso</label>
+                            <input type="text" class="form-control" placeholder="EAAB...">
+                            <div class="form-text">Obtenha em <a href="https://developers.facebook.com/app" target="_blank" rel="noopener">developers.facebook.com/app</a></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">ID do app</label>
+                            <input type="text" class="form-control" placeholder="123456789">
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Salvar integração</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ============ Helpers ============
+        function encodeInstance(name) { return encodeURIComponent((name || '').toString().trim()); }
+        const escapeForSingleQuotedAttr = (value) => (value || '').toString().replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+        // Toast notifications
+        function showToast(message, type = 'info') {
+            const stack = document.getElementById('toast-stack');
+            const icons = { success: 'fa-check-circle', error: 'fa-times-circle', info: 'fa-info-circle' };
+            const el = document.createElement('div');
+            el.className = `toast-item ${type}`;
+            el.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i><span>${message}</span>`;
+            stack.appendChild(el);
+            requestAnimationFrame(() => el.classList.add('show'));
+            setTimeout(() => {
+                el.classList.remove('show');
+                setTimeout(() => el.remove(), 300);
+            }, 4200);
+        }
+
+        // Active link sync (when rendered inside pages with nav)
+        const currentPath = window.location.pathname;
+        document.querySelectorAll('.list-group-item').forEach(link => {
+            if (link.getAttribute('href') === currentPath) link.classList.add('active');
+        });
+
+        // Client-side search filter
+        const searchInput = document.getElementById('instance-search');
+        if (searchInput) {
+            searchInput.addEventListener('input', () => {
+                const q = searchInput.value.toLowerCase().trim();
+                document.querySelectorAll('#instances-table-body tr[data-name]').forEach(row => {
+                    row.style.display = (row.dataset.name.includes(q)) ? '' : 'none';
+                });
+            });
+        }
+
+        // ============ Instances Logic ============
+        function adminHeaders() {
+            return {
+                'Content-Type': 'application/json',
+                'x-admin-password': 'iau2-api-admin',
+                'Authorization': `Bearer ${localStorage.getItem('authToken') }`
+            };
+        }
+
+        async function fetchInstances() {
+            const tableBody = document.getElementById('instances-table-body');
+            try {
+                const res = await fetch('/v1/instance/fetchInstances', {
+                    headers: adminHeaders()
+                });
+                const instances = await res.json();
+                renderTable(instances);
+            } catch (e) {
+                console.error(e);
+                tableBody.innerHTML = `<tr><td colspan="5" class="text-center text-danger py-5">
+                    <i class="fas fa-exclamation-triangle me-2"></i> Não foi possível carregar as instâncias.
+                    <button class="btn btn-outline btn-sm ms-3" onclick="fetchInstances()">Tentar novamente</button>
+                </td></tr>`;
+            }
+        }
+
+        function renderTable(instances) {
+            const tableBody = document.getElementById('instances-table-body');
+            const countOnline = document.getElementById('count-online');
+            const countOffline = document.getElementById('count-offline');
+            const countTotal = document.getElementById('count-total');
+
+            if (!instances || instances.length === 0) {
+                countOnline.textContent = '0';
+                countOffline.textContent = '0';
+                countTotal.textContent = '0';
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <div class="empty-icon"><i class="fas fa-plug"></i></div>
+                                <h5>Nenhuma instância conectada ainda</h5>
+                                <p>Conecte seu primeiro WhatsApp por código e comece a operar em minutos.</p>
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalChoice">
+                                    <i class="fas fa-plus me-2"></i> Criar primeira conexão
+                                </button>
+                            </div>
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            let onlineCount = 0;
+            let offlineCount = 0;
+
+            tableBody.innerHTML = instances.map(item => {
+                const inst = item.instance || item;
+                const name = inst.instanceName || inst.name;
+                const status = inst.status || 'disconnected';
+                const isConnected = status === 'connected';
+
+                if (isConnected) onlineCount++; else offlineCount++;
+                const escapedName = escapeForSingleQuotedAttr(name);
+                const safeName = (name || '').toString().toLowerCase();
+
+                const statusPill = isConnected
+                    ? '<span class="status-pill online"><span class="dot"></span> Conectado</span>'
+                    : '<span class="status-pill offline"><span class="dot"></span> Desconectado</span>';
+
+                const connectBtn = !isConnected
+                    ? `<button class="btn-action connect me-1" onclick="connectInstance('${escapedName}')" title="Conectar WhatsApp"><i class="fas fa-plug"></i></button>`
+                    : `<button class="btn-action disconnect me-1" onclick="disconnectInstance('${escapedName}')" title="Desconectar"><i class="fas fa-sign-out-alt"></i></button>`;
+
+                return `
+                    <tr data-name="${safeName}">
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="channel-chip ${isConnected ? 'online' : 'offline'}">
+                                    <i class="fab fa-whatsapp"></i>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="instance-name">${name}</span>
+                            <div class="instance-sub">ID: ${inst.instanceId || '---'}</div>
+                        </td>
+                        <td>${statusPill}</td>
+                        <td class="updated-at">${inst.updatedAt ? new Date(inst.updatedAt).toLocaleString() : 'Recentemente'}</td>
+                        <td class="text-end pe-4">
+                            ${connectBtn}
+                            <button class="btn-action delete" onclick="deleteInstance('${escapedName}')" title="Deletar instância">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            countOnline.textContent = onlineCount;
+            countOffline.textContent = offlineCount;
+            countTotal.textContent = (instances || []).length;
+        }
+
+        // ============ Modals Management ============
+        function openQrModal() {
+            bootstrap.Modal.getInstance(document.getElementById('modalChoice')).hide();
+            new bootstrap.Modal(document.getElementById('modalNewSettings')).show();
+        }
+
+        function openMetaModal() {
+            bootstrap.Modal.getInstance(document.getElementById('modalChoice')).hide();
+            new bootstrap.Modal(document.getElementById('modalMeta')).show();
+        }
+
+        async function startNewInstance() {
+            const name = document.getElementById('new-instance-name').value.trim();
+            if (!name) {
+                showToast('Digite um nome para a instância.', 'error');
+                return;
+            }
+
+            bootstrap.Modal.getInstance(document.getElementById('modalNewSettings')).hide();
+
+            try {
+                await fetch('/v1/instance/create', {
+                    method: 'POST',
+                    headers: adminHeaders(),
+                    body: JSON.stringify({ instanceName: name })
+                });
+                window.location.href = `/pairing?method=phone&instance=${encodeInstance(name)}`;
+            } catch (e) {
+                showToast('Erro ao criar instância: ' + e.message, 'error');
+            }
+        }
+
+        async function connectInstance(name) {
+            window.location.href = `/pairing?method=phone&instance=${encodeInstance(name)}`;
+        }
+
+        function startPolling(name) {
+            const it = setInterval(async () => {
+                const res = await fetch(`/v1/instance/connectionState/${encodeInstance(name)}`, {
+                    headers: adminHeaders()
+                });
+                const data = await res.json();
+                if (data.instance?.status === 'connected') {
+                    clearInterval(it);
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('modalQR'));
+                    if (modal) modal.hide();
+                    showToast('Instância conectada com sucesso.', 'success');
+                    fetchInstances();
+                }
+            }, 3000);
+        }
+
+        async function disconnectInstance(name) {
+            if (!confirm(`Deseja desconectar a instância "${name}"?`)) return;
+            try {
+                await fetch(`/v1/instance/logout/${encodeInstance(name)}`, {
+                    method: 'DELETE',
+                    headers: adminHeaders()
+                });
+                showToast('Instância desconectada.', 'success');
+            } catch (e) {
+                showToast('Erro ao desconectar: ' + e.message, 'error');
+            }
+            fetchInstances();
+        }
+
+        async function deleteInstance(name) {
+            if (!confirm(`Deseja deletar permanentemente a instância "${name}"? Essa ação não pode ser desfeita.`)) return;
+            try {
+                await fetch(`/v1/instance/delete/${encodeInstance(name)}`, {
+                    method: 'DELETE',
+                    headers: adminHeaders()
+                });
+                showToast('Instância deletada.', 'success');
+            } catch (e) {
+                showToast('Erro ao deletar: ' + e.message, 'error');
+            }
+            fetchInstances();
+        }
+
+        function saveMetaConfig(e) {
+            e.preventDefault();
+            showToast('Configuração Meta salva.', 'success');
+            bootstrap.Modal.getInstance(document.getElementById('modalMeta')).hide();
+        }
+
+        // Load instances
+        fetchInstances();
+    </script>
+</body>
+
+</html>

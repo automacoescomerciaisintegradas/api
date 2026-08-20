@@ -1,0 +1,99 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --header-height: 56px;
+  --sidebar-width: 240px;
+}
+
+/* Layout Core */
+#sidebar-wrapper {
+    background-color: var(--sidebar-bg) !important;
+    width: var(--sidebar-width);
+    position: fixed;
+    height: 100vh;
+    z-index: 1000;
+    transition: all 0.3s ease;
+    border-right: 1px solid var(--border-color);
+}
+
+.sidebar-nav .nav-item {
+    padding: 10px 16px;
+    margin: 4px 12px;
+    border-radius: 6px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: var(--weight-medium);
+    transition: all 0.2s;
+}
+
+.sidebar-nav .nav-item:hover {
+    background-color: rgba(229, 77, 66, 0.05);
+    color: var(--primary-color);
+}
+
+.sidebar-nav .nav-item.active {
+    background-color: var(--sidebar-active-bg) !important;
+    color: var(--sidebar-active-text) !important;
+}
+
+#page-content-wrapper {
+    width: 100%;
+    padding-left: 0;
+    background-color: var(--bg-color);
+}
+
+@media (min-width: 992px) {
+    #page-content-wrapper {
+        padding-left: var(--sidebar-width);
+    }
+}
+
+.responsive-container {
+    padding: var(--container-margin);
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* Navigation Header */
+.navbar-custom {
+    background-color: var(--card-bg) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    height: var(--header-height);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+/* Card Adjustments */
+.card {
+    margin-bottom: 24px;
+}
+
+/* Iframe and Mobile Fixes */
+@media (max-width: 768px) {
+    .responsive-container { padding: 16px; }
+    .btn { width: 100%; }
+    .d-flex.justify-content-between { flex-direction: column; gap: 16px; align-items: flex-start !important; }
+}
+
+/* Manager Header Special */
+.manager-header {
+    background-color: var(--text-color) !important;
+    color: white !important;
+}
+
+.manager-nav {
+    background-color: var(--card-bg);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.manager-nav .nav-item.active {
+    color: var(--primary-color);
+    border-bottom: 2px solid var(--primary-color);
+}
